@@ -540,7 +540,44 @@
     .auth-submit-btn { width: 100%; margin-top: 10px; padding: 9px 14px; background: var(--foil); border: 1px solid var(--foil); color: var(--paper); font-family: 'Shippori Mincho',serif; font-size: 0.86rem; letter-spacing: 0.1em; cursor: pointer; }
     .auth-submit-btn:disabled { opacity: 0.6; cursor: wait; }
 
+    /* App workspace: retain the illustrated folio while making everyday planning controls easier to scan. */
+    body { padding: 0 0 80px; background: #e7e5dc; }
+    .app-masthead {
+      min-height: 72px; padding: 12px clamp(18px, 4vw, 58px); display: flex;
+      align-items: center; justify-content: space-between; gap: 20px; position: relative; z-index: 20;
+      background: #f7f5ed; border-bottom: 1px solid rgba(52,74,47,.22); color: #293629;
+    }
+    .app-brand { display: flex; align-items: center; gap: 13px; }
+    .app-brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #53664b; color: #40523b; font-family: 'Cormorant Garamond',serif; font-size: 1.05rem; }
+    .app-brand-name { margin: 0; font-family: 'Shippori Mincho',serif; font-size: .94rem; letter-spacing: .06em; line-height: 1.35; }
+    .app-brand-sub { margin: 2px 0 0; color: #77786b; font-family: 'Cormorant Garamond',serif; font-size: .72rem; letter-spacing: .12em; line-height: 1.2; }
+    .app-mast-meta { display: flex; align-items: center; gap: 18px; color: #676d60; font-size: .72rem; }
+    .app-year-chip { padding: 4px 9px; border: 1px solid rgba(52,74,47,.28); color: #40523b; letter-spacing: .08em; }
+    .study-bar-wrap { max-width: 100%; margin: 0; padding: 0 clamp(18px, 4vw, 58px); background: #f7f5ed; }
+    .top-row { min-height: 44px; }
+    .top-row-tabs { justify-content: flex-start; gap: 4px; padding-top: 12px; }
+    .study-tab { padding: 7px 14px 9px; font-family: 'Shippori Mincho',serif; letter-spacing: .04em; }
+    .study-tab.active { border-bottom: 2px solid var(--foil); }
+    .top-row-actions { justify-content: flex-start; padding: 9px 0 10px; }
+    .book-viewport { max-width: min(900px, calc(100% - 32px)); margin: 30px auto 0; }
+    .unified-book-shell { max-width: 760px; }
+    .unified-book-shell.is-inner { max-width: 760px; }
+    .context-ribbon { max-width: min(900px, calc(100% - 32px)); margin: 18px auto 0; }
+    .ambient-stars { opacity: .3; }
+    .save-status { font-family: 'Shippori Mincho',serif; }
+    .tool-btn, .mode-pill, .study-tab, .ribbon-btn, .add-line-btn, .open-folio-btn { transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--foil); outline-offset: 2px; }
     @media (max-width: 600px) {
+      .app-masthead { min-height: 62px; padding: 10px 16px; }
+      .app-mast-meta { gap: 8px; font-size: .66rem; }
+      .app-mast-meta > span:first-child, .app-brand-sub { display: none; }
+      .app-brand-name { white-space: nowrap; }
+      .study-bar-wrap { padding: 0 14px; }
+      .top-row { justify-content: flex-start; }
+      .top-row-tabs { overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; margin: 0 -4px; }
+      .study-tab { white-space: nowrap; padding: 7px 10px 9px; }
+      .book-viewport { max-width: calc(100% - 20px); margin-top: 20px; }
+      .context-ribbon { max-width: calc(100% - 20px); }
       .folio-inner { padding: 28px 18px 26px; }
       .archive-stage-box { padding: 24px 18px 22px; }
       .six-boxes-grid, .epilogue-dual-grid, .epilogue-closing-spread, .archive-spread { grid-template-columns: 1fr; gap: 20px; }
@@ -552,6 +589,17 @@
 </head>
 <body data-theme="sage">
   <div class="ambient-stars" id="ambientStars" aria-hidden="true"></div>
+
+  <header class="app-masthead">
+    <div class="app-brand">
+      <span class="app-brand-mark" aria-hidden="true">27</span>
+      <div>
+        <p class="app-brand-name">年間マスタープラン</p>
+        <p class="app-brand-sub">A YEAR, INTENTIONALLY</p>
+      </div>
+    </div>
+    <div class="app-mast-meta"><span>個人の計画帳</span><span class="app-year-chip">2027 EDITION</span></div>
+  </header>
 
   <svg width="0" height="0" style="position:absolute;">
     <defs>
