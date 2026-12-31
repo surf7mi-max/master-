@@ -8,6 +8,34 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    /* ========= THEME: #CFE8FF & #78020E (SAME TONE AS THEME 1) ========= */
+    body[data-theme="icecrimson"] {
+      --desk-bg: #e2effb;
+      --cover-bg: #e5f1fd;
+      --cover-glow: #f2dfe2;
+      --outer-line: #78020E;
+      --cover-ink: #78020E;
+      --lamb-hex: #78020E;
+      --curtain-main: #78020E;
+      --curtain-dark: #450108;
+      --curtain-hi: #b5656d;
+      --curtain-gold: #CFE8FF;
+      --book-mat: #CFE8FF;
+      --paper: #fcf5f6;
+      --paper-edge: #f0d9dc;
+      --inner-border: #78020E;
+      --tint-box: rgba(207, 232, 255, 0.44);
+      --ink: #78020E;
+      --ink-soft: rgba(120, 2, 14, 0.68);
+      --foil: #78020E;
+      --rule: rgba(120, 2, 14, 0.24);
+      --wallpaper-ink: #78020E;
+      --star-color: rgba(120, 2, 14, 0.64);
+      --star-glow: rgba(207, 232, 255, 0.92);
+      --page-edge-1: #f7eef0;
+      --page-edge-2: #e9d7da;
+    }
+
     body[data-theme="sage"] {
       --desk-bg: #d9dfd0; --cover-bg: #ebe5d5; --cover-glow: #e8c5cb;
       --outer-line: #344a2f; --cover-ink: #384a2f; --lamb-hex: #273623;
@@ -18,30 +46,10 @@
       --star-color: #7c6d42; --star-glow: rgba(246, 232, 182, 0.9);
       --page-edge-1: #f0e8e9; --page-edge-2: #dfd3d4;
     }
-    body[data-theme="plum"] {
-      --desk-bg: #d4dcf3; --cover-bg: #eef2fc; --cover-glow: #c5d2f8;
-      --outer-line: #4f0c28; --cover-ink: #4f0c28; --lamb-hex: #4f0c28;
-      --curtain-main: #5e1836; --curtain-dark: #2e0616; --curtain-hi: #b8c6f0; --curtain-gold: #d6ba78;
-      --book-mat: #4f0c28; --paper: #f4f6fd; --paper-edge: #c5d2f8; --inner-border: #4f0c28;
-      --tint-box: rgba(197, 210, 248, 0.38); --ink: #36081b; --ink-soft: #6b4e64;
-      --foil: #4f0c28; --rule: rgba(79, 12, 40, 0.22); --wallpaper-ink: #4f0c28;
-      --star-color: #6f4e74; --star-glow: rgba(255, 250, 235, 0.95);
-      --page-edge-1: #eaeef9; --page-edge-2: #cfd8f0;
-    }
-    body[data-theme="primrose"] {
-      --desk-bg: #e6e1cc; --cover-bg: #f8f2d6; --cover-glow: #f1e379;
-      --outer-line: #36396b; --cover-ink: #2b2d57; --lamb-hex: #26284a;
-      --curtain-main: #3e438a; --curtain-dark: #1f224b; --curtain-hi: #dfd277; --curtain-gold: #e4c96d;
-      --book-mat: #ede4b4; --paper: #fcf8e8; --paper-edge: #f0e7c2; --inner-border: #5054a8;
-      --tint-box: rgba(241, 227, 121, 0.32); --ink: #292b4d; --ink-soft: #646685;
-      --foil: #5054a8; --rule: rgba(54, 57, 107, 0.2); --wallpaper-ink: #5054a8;
-      --star-color: #6c639e; --star-glow: rgba(255, 248, 196, 0.95);
-      --page-edge-1: #f3edd6; --page-edge-2: #dfd7b6;
-    }
 
     * { box-sizing: border-box; border-radius: 0 !important; }
     body {
-      margin: 0; padding: 18px 14px 104px; background-color: var(--desk-bg); color: var(--ink);
+      margin: 0; padding: 14px 14px 96px; background-color: var(--desk-bg); color: var(--ink);
       font-family: 'Shippori Mincho', 'Cormorant Garamond', Georgia, serif;
       line-height: 1.8; min-height: 100vh; overflow-x: hidden; position: relative;
       transition: background-color 0.45s ease, color 0.35s ease;
@@ -73,12 +81,12 @@
 
     body.is-onboarding .study-bar-wrap,
     body.is-onboarding .context-ribbon,
-    body.is-onboarding .book-viewport,
+    body.is-onboarding .book-zoom-outer,
     body.is-onboarding .sticker-drawer { visibility: hidden; pointer-events: none; }
 
     /* Owner-only panel (?owner=1 or Ctrl+Shift+E) */
     .owner-banner {
-      display: none; max-width: 680px; margin: 0 auto 10px; padding: 6px 12px;
+      display: none; max-width: 720px; margin: 0 auto 10px; padding: 6px 12px;
       background: rgba(255,255,255,0.9); border: 1px solid var(--outer-line);
       font-size: 0.68rem; color: var(--ink); justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 6px; position: relative; z-index: 25;
@@ -90,32 +98,109 @@
     .owner-sliders input[type="checkbox"] { accent-color: var(--outer-line); cursor: pointer; margin: 0; }
 
     .paper-wear-layer {
-      position: absolute; inset: 0; pointer-events: none; z-index: 6; mix-blend-mode: multiply; opacity: 0.28;
+      position: absolute; inset: 0; pointer-events: none; z-index: 6; mix-blend-mode: multiply; opacity: 0.22;
       background-image:
         url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
-        radial-gradient(ellipse at 12% 16%, rgba(115,84,52,0.18) 0%, transparent 28%),
-        radial-gradient(circle at 88% 22%, rgba(110,82,55,0.14) 0%, transparent 22%),
-        radial-gradient(ellipse at 80% 84%, rgba(105,76,48,0.22) 0%, transparent 34%),
-        radial-gradient(circle at 18% 78%, rgba(120,90,58,0.15) 0%, transparent 24%);
+        radial-gradient(ellipse at 12% 16%, rgba(120,2,14,0.08) 0%, transparent 28%),
+        radial-gradient(circle at 88% 22%, rgba(120,2,14,0.06) 0%, transparent 22%),
+        radial-gradient(ellipse at 80% 84%, rgba(120,2,14,0.09) 0%, transparent 34%),
+        radial-gradient(circle at 18% 78%, rgba(120,2,14,0.06) 0%, transparent 24%);
     }
     .paper-scuff-vignette {
       position: absolute; inset: 0; pointer-events: none; z-index: 7;
-      box-shadow: inset 0 0 55px rgba(70,52,34,0.16), inset 20px 0 26px -14px rgba(30,20,14,0.28), inset -6px 0 18px -6px rgba(70,52,34,0.12);
+      box-shadow: inset 0 0 55px rgba(120,2,14,0.10), inset 20px 0 26px -14px rgba(60,4,10,0.20), inset -6px 0 18px -6px rgba(120,2,14,0.08);
     }
     .back-scuff-vignette {
       position: absolute; inset: 0; pointer-events: none; z-index: 7;
-      box-shadow: inset 0 0 55px rgba(70,52,34,0.16), inset -20px 0 26px -14px rgba(30,20,14,0.28), inset 6px 0 18px -6px rgba(70,52,34,0.12);
+      box-shadow: inset 0 0 55px rgba(120,2,14,0.10), inset -20px 0 26px -14px rgba(60,4,10,0.20), inset 6px 0 18px -6px rgba(120,2,14,0.08);
     }
     .wallpaper-pattern-layer {
       position: absolute; inset: 0; pointer-events: none; z-index: 1;
-      background-color: var(--wallpaper-ink); opacity: 0.065;
+      background-color: var(--wallpaper-ink); opacity: 0.055;
       -webkit-mask-repeat: repeat; mask-repeat: repeat;
       -webkit-mask-size: 195px auto; mask-size: 195px auto;
       -webkit-mask-position: center top; mask-position: center top;
     }
 
+    /* ========= TOP NAVIGATION (CENTERED, SIMPLE & STYLISH) ========= */
+    .study-bar-wrap {
+      max-width: 760px; margin: 0 auto 14px; padding: 8px 16px 10px;
+      background: rgba(252, 245, 246, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--rule);
+      position: relative; z-index: 20;
+    }
+    .top-row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 2px 0 8px; border-bottom: 1px solid var(--rule);
+    }
+    .top-row-left, .top-row-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .top-row-actions {
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid var(--rule);
+    }
+    .top-row-tabs {
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 14px;
+      padding: 8px 0 2px;
+    }
+    .study-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .study-tab {
+      background: transparent; border: none; border-bottom: 1.5px solid transparent;
+      color: var(--ink-soft); font-family: 'Metamorphous','Cormorant Garamond',serif;
+      font-size: 0.78rem; letter-spacing: 0.1em; padding: 4px 6px 5px; cursor: pointer;
+      transition: color 0.2s, border-color 0.2s; white-space: nowrap;
+    }
+    .study-tab:hover { color: var(--ink); }
+    .study-tab.active { color: var(--ink); border-bottom-color: var(--foil); font-weight: 600; }
+
+    .mode-pill {
+      background: rgba(255,255,255,0.72); border: 1px solid var(--rule); color: var(--ink);
+      font-family: 'Shippori Mincho',serif; font-size: 0.72rem; padding: 4px 11px;
+      cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 4px;
+      white-space: nowrap;
+    }
+    .mode-pill:hover { border-color: var(--ink); background: #fff; }
+    .mode-pill.is-active { background: var(--foil); color: var(--paper); border-color: var(--foil); }
+    .mode-pill.is-sample-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .mode-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .zoom-pill-group {
+      display: inline-flex; align-items: center; border: 1px solid var(--rule);
+      background: rgba(255,255,255,0.72); margin-left: 4px;
+    }
+    .zoom-btn {
+      background: transparent; border: none; color: var(--ink); font-family: 'Shippori Mincho',serif;
+      font-size: 0.7rem; padding: 4px 8px; cursor: pointer; transition: background 0.18s;
+    }
+    .zoom-btn:hover { background: var(--tint-box); }
+    .zoom-btn.is-active { background: var(--foil); color: var(--paper); }
+    .zoom-label { font-size: 0.68rem; color: var(--ink-soft); padding: 0 6px; min-width: 40px; text-align: center; }
+
+    .auth-email-badge { font-size: 0.68rem; color: var(--ink-soft); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tool-btn { background: transparent; border: 1px dashed var(--rule); padding: 3px 8px; font-family: 'Shippori Mincho',serif; font-size: 0.68rem; color: var(--ink-soft); cursor: pointer; }
+    .tool-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .save-status { font-size: 0.68rem; color: var(--ink-soft); letter-spacing: 0.05em; }
+
+    .context-ribbon {
+      max-width: 760px; margin: 0 auto 14px; padding: 9px 14px; border: 1px solid var(--inner-border);
+      background: var(--paper); display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; font-size: 0.76rem; color: var(--ink); position: relative; z-index: 20;
+    }
+    .context-ribbon-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ribbon-btn { background: transparent; border: 1px solid var(--inner-border); color: var(--ink); font-family: 'Shippori Mincho',serif; font-size: 0.7rem; padding: 3px 9px; cursor: pointer; }
+    .ribbon-btn.primary { background: var(--foil); color: var(--paper); border-color: var(--foil); }
+
+    /* ========= BOOK ZOOM WRAPPER ========= */
+    .book-zoom-outer {
+      width: 100%; max-width: 760px; margin: 0 auto; position: relative; z-index: 5;
+      overflow: visible; transition: height 0.2s ease;
+    }
+    .book-viewport {
+      perspective: 2400px; position: relative; width: 100%; max-width: 680px; margin: 0 auto;
+      transform-origin: top center; transition: transform 0.22s ease;
+    }
+
     /* ========= SLOW, LUXURIOUS 3D BOOK PAGE-TURN ========= */
-    .book-viewport { perspective: 2400px; position: relative; z-index: 5; max-width: 680px; margin: 0 auto; }
     .stage { display: none; justify-content: center; position: relative; transform-style: preserve-3d; backface-visibility: hidden; }
     .stage.active { display: flex; }
 
@@ -126,8 +211,7 @@
     }
     .stage.is-leaving-back {
       display: flex !important; position: absolute; top: 0; left: 0; right: 0; z-index: 15;
-      pointer-events: none;
-      animation: pageStayBackFade 1.18s ease forwards;
+      pointer-events: none; animation: pageStayBackFade 1.18s ease forwards;
     }
     .stage.is-entering {
       display: flex !important; position: relative; z-index: 18;
@@ -141,7 +225,7 @@
     .stage.is-leaving::after,
     .stage.is-entering-back::after {
       content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 40;
-      background: linear-gradient(90deg, rgba(25,18,12,0.34) 0%, rgba(255,255,255,0.22) 22%, rgba(25,18,12,0.08) 55%, rgba(25,18,12,0.28) 100%);
+      background: linear-gradient(90deg, rgba(60,4,10,0.28) 0%, rgba(255,255,255,0.22) 22%, rgba(60,4,10,0.06) 55%, rgba(60,4,10,0.22) 100%);
       animation: pageSheen 1.18s ease forwards;
     }
     @keyframes pageSwingOutLeft {
@@ -170,60 +254,17 @@
     }
     @keyframes settleIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* ========= TOP BARS (ORDER: LOGIN -> ACTION BUTTONS -> TABS) ========= */
-    .study-bar-wrap { max-width: 680px; margin: 0 auto 16px; position: relative; z-index: 20; }
-    .top-row {
-      display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px;
-      padding: 4px 0 8px;
-      border-bottom: 1px solid var(--rule);
-    }
-    .top-row-actions {
-      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--rule);
-    }
-    .top-row-tabs {
-      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px;
-      padding: 8px 0 4px;
-    }
-    .study-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .study-tab {
-      background: transparent; border: 1px solid transparent; color: var(--ink-soft);
-      font-family: 'Metamorphous','Cormorant Garamond',serif;
-      font-size: 0.78rem; letter-spacing: 0.08em; padding: 4px 8px; cursor: pointer;
-      transition: color 0.2s, border-color 0.2s;
-    }
-    .study-tab.active { color: var(--ink); border-bottom-color: var(--foil); }
-    .mode-pill {
-      background: rgba(255,255,255,0.65); border: 1px solid var(--rule); color: var(--ink);
-      font-family: 'Shippori Mincho',serif; font-size: 0.74rem; padding: 4px 12px;
-      cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 5px;
-    }
-    .mode-pill:hover { border-color: var(--ink); background: rgba(255,255,255,0.92); }
-    .mode-pill.is-active { background: var(--foil); color: var(--paper); border-color: var(--foil); }
-    .mode-pill.is-sample-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .mode-pill:disabled { opacity: 0.45; cursor: not-allowed; }
-    .auth-email-badge { font-size: 0.68rem; color: var(--ink-soft); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tool-btn { background: transparent; border: 1px dashed var(--rule); padding: 3px 8px; font-family: 'Shippori Mincho',serif; font-size: 0.68rem; color: var(--ink-soft); cursor: pointer; }
-    .tool-btn:hover { border-color: var(--ink); color: var(--ink); }
-    .save-status { font-size: 0.66rem; color: var(--ink-soft); letter-spacing: 0.06em; margin-right: auto; }
-
-    .context-ribbon { max-width: 680px; margin: 0 auto 14px; padding: 9px 14px; border: 1px solid var(--inner-border); background: var(--paper); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.76rem; color: var(--ink); position: relative; z-index: 20; }
-    .context-ribbon-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .ribbon-btn { background: transparent; border: 1px solid var(--inner-border); color: var(--ink); font-family: 'Shippori Mincho',serif; font-size: 0.7rem; padding: 3px 9px; cursor: pointer; }
-    .ribbon-btn.primary { background: var(--foil); color: var(--paper); border-color: var(--foil); }
-
-    .book-input, .book-textarea, .book-select { width: 100%; font-family: inherit; font-size: inherit; font-weight: inherit; font-style: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; background: rgba(255,255,255,0.56); border: 1px dashed var(--rule); padding: 4px 7px; outline: none; transition: border-color 0.2s, background-color 0.2s; }
-    .book-input:focus, .book-textarea:focus, .book-select:focus { border-color: var(--foil); border-style: solid; background: rgba(255,255,255,0.88); }
+    .book-input, .book-textarea, .book-select { width: 100%; font-family: inherit; font-size: inherit; font-weight: inherit; font-style: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; background: rgba(255,255,255,0.68); border: 1px dashed var(--rule); padding: 4px 7px; outline: none; transition: border-color 0.2s, background-color 0.2s; }
+    .book-input:focus, .book-textarea:focus, .book-select:focus { border-color: var(--foil); border-style: solid; background: #fff; }
     .book-textarea { resize: none; overflow: hidden; min-height: 2.2em; display: block; }
     .book-input::placeholder, .book-textarea::placeholder { color: var(--ink-soft); opacity: 0.65; }
-    .cover-inline-input { background: rgba(255,255,255,0.72); border: 1px dashed var(--outer-line); color: var(--cover-ink); font-family: inherit; font-size: inherit; letter-spacing: inherit; text-align: center; padding: 1px 6px; outline: none; max-width: 100%; }
-    .cover-inline-input:focus { border-style: solid; background: rgba(255,255,255,0.95); }
+    .cover-inline-input { background: rgba(255,255,255,0.75); border: 1px dashed var(--outer-line); color: var(--cover-ink); font-family: inherit; font-size: inherit; letter-spacing: inherit; text-align: center; padding: 1px 6px; outline: none; max-width: 100%; }
+    .cover-inline-input:focus { border-style: solid; background: #fff; }
     .empty-hint { color: var(--ink-soft); opacity: 0.68; font-style: italic; font-size: 0.92em; }
     .mini-del-btn { background: transparent; border: none; color: var(--ink-soft); font-size: 0.85rem; line-height: 1; padding: 2px 5px; cursor: pointer; flex-shrink: 0; }
-    .mini-del-btn:hover { color: #9c2b2b; }
-    .add-line-btn { background: rgba(255,255,255,0.48); border: 1px dashed var(--rule); color: var(--foil); font-family: 'Shippori Mincho',serif; font-size: 0.74rem; padding: 4px 12px; cursor: pointer; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; }
-    .add-line-btn:hover { border-color: var(--foil); background: rgba(255,255,255,0.85); }
+    .mini-del-btn:hover { color: #78020E; }
+    .add-line-btn { background: rgba(255,255,255,0.58); border: 1px dashed var(--rule); color: var(--foil); font-family: 'Shippori Mincho',serif; font-size: 0.74rem; padding: 4px 12px; cursor: pointer; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; }
+    .add-line-btn:hover { border-color: var(--foil); background: rgba(255,255,255,0.92); }
 
     /* ========= BOOK SHELL ========= */
     .unified-book-shell {
@@ -233,7 +274,7 @@
         6px 3px 0 -1px var(--page-edge-2),
         10px 5px 0 -2px var(--page-edge-1),
         12px 6px 0 -2px var(--page-edge-2),
-        0 26px 46px rgba(25,20,22,0.28);
+        0 26px 46px rgba(60, 10, 18, 0.22);
     }
     .unified-book-shell.is-inner { max-width: 640px; }
 
@@ -245,33 +286,27 @@
     }
     .floral-cover::before {
       content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 22px; z-index: 8; pointer-events: none;
-      background: linear-gradient(90deg, rgba(20,14,10,0.2) 0%, rgba(255,255,255,0.12) 45%, rgba(20,14,10,0.06) 70%, transparent 100%);
+      background: linear-gradient(90deg, rgba(60,4,10,0.16) 0%, rgba(255,255,255,0.14) 45%, rgba(60,4,10,0.05) 70%, transparent 100%);
     }
     .cover-center-glow { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 1; }
+    body[data-theme="icecrimson"] .cover-center-glow {
+      background:
+        radial-gradient(ellipse 64% 60% at 50% 50%, #fffbfc 0%, #f8eaec 48%, #f1dce0 80%, rgba(207, 232, 255, 0.28) 100%);
+    }
     body[data-theme="sage"] .cover-center-glow {
       background:
         radial-gradient(ellipse 64% 60% at 50% 50%, #fef9fa 0%, #f6e4e7 46%, #ecd4d8 80%, rgba(116, 132, 106, 0.14) 100%);
     }
-    body[data-theme="plum"] .cover-center-glow {
-      background:
-        radial-gradient(ellipse 64% 60% at 50% 50%, #fcfdff 0%, #e3eafc 46%, #ced8f4 80%, rgba(98, 42, 66, 0.14) 100%);
-    }
-    body[data-theme="primrose"] .cover-center-glow {
-      background:
-        radial-gradient(ellipse 64% 60% at 50% 50%, #fffef5 0%, #f9f1bd 46%, #eee4a8 80%, rgba(74, 78, 128, 0.12) 100%);
-    }
-    .floral-cover .paper-wear-layer { opacity: 0.1; }
-    .cover-edition-line { color: var(--cover-ink) !important; opacity: 0.86; }
-    
+    .floral-cover .paper-wear-layer { opacity: 0.08; }
+    .cover-edition-line { color: var(--cover-ink) !important; opacity: 0.88; }
+
     .cover-floral-img-wrap {
       position: absolute; inset: 0; z-index: 2; display: flex;
-      align-items: center; justify-content: center; pointer-events: none; overflow: hidden;
-      padding: 0;
+      align-items: center; justify-content: center; pointer-events: none; overflow: hidden; padding: 0;
     }
     .cover-floral-img-wrap img {
       width: var(--frame-scale, 100%); height: var(--frame-scale, 100%);
-      max-width: none; max-height: none;
-      object-fit: fill; object-position: center center; display: block;
+      max-width: none; max-height: none; object-fit: fill; object-position: center center; display: block;
     }
     .cover-clean-border { position: absolute; inset: 4.5%; border: 1.2px solid var(--outer-line); z-index: 2; pointer-events: none; opacity: 0.45; display: none; }
     .cover-clean-border::before { content: ''; position: absolute; inset: 6px; border: 0.6px solid var(--outer-line); }
@@ -290,18 +325,22 @@
     .cover-title-block { width: 100%; flex-shrink: 0; }
     .cover-small-top {
       font-family: 'Metamorphous',Georgia,serif; font-size: 2.5cqw; letter-spacing: 0.24em;
-      color: var(--cover-ink); margin: 0; opacity: 0.88;
-      text-shadow: 0 0.6px 0 rgba(255,255,255,0.28);
+      color: var(--cover-ink); margin: 0; opacity: 0.9;
+      text-shadow: 0 0.6px 0 rgba(255,255,255,0.4);
     }
     .cover-year-hero {
       font-family: 'Metamorphous',Georgia,serif; font-size: 13cqw; font-weight: 400;
       letter-spacing: 0.08em; line-height: 0.96; margin: 1cqw 0 0; color: var(--cover-ink);
-      text-shadow: 0 0.75px 0 rgba(255,255,255,0.34), 0 -0.5px 0 rgba(20,24,18,0.16);
+      text-shadow: 0 0.75px 0 rgba(255,255,255,0.45), 0 -0.5px 0 rgba(60,4,10,0.16);
     }
     .cover-edition-line {
       font-family: 'IM Fell English',Georgia,serif; font-style: italic; font-size: 2.6cqw;
-      letter-spacing: 0.07em; color: var(--cover-ink); margin: 1cqw 0 0; opacity: 0.86;
-      text-shadow: 0 0.6px 0 rgba(255,255,255,0.28);
+      letter-spacing: 0.07em; color: var(--cover-ink); margin: 1cqw 0 0; opacity: 0.88;
+      text-shadow: 0 0.6px 0 rgba(255,255,255,0.35);
+    }
+    .cover-owner-line {
+      font-family: 'Shippori Mincho','Cormorant Garamond',serif; font-size: 3cqw;
+      letter-spacing: 0.14em; color: var(--cover-ink); margin: 1.4cqw 0 0; opacity: 0.92;
     }
     .lamb-drop-zone {
       width: 100%; margin-top: auto; margin-bottom: auto; height: 42%;
@@ -311,42 +350,69 @@
     .lamb-drop-zone img { max-width: 84%; max-height: 98%; width: auto; height: auto; object-fit: contain; display: block; }
     body.is-editing.is-owner .lamb-drop-zone { cursor: pointer; }
     .open-folio-btn {
-      background: rgba(255,255,255,0.68); border: 1px solid var(--outer-line); color: var(--cover-ink);
+      background: rgba(255,255,255,0.75); border: 1px solid var(--outer-line); color: var(--cover-ink);
       font-family: 'Shippori Mincho',serif; font-size: 2.2cqw; letter-spacing: 0.2em;
       padding: 0.9cqw 4cqw; cursor: pointer; flex-shrink: 0; transition: all 0.3s ease; margin-top: 1cqw;
     }
-    .open-folio-btn:hover { background: var(--outer-line); color: var(--cover-bg); transform: translateY(-1px); }
+    .open-folio-btn:hover { background: var(--outer-line); color: var(--paper); transform: translateY(-1px); }
 
     .back-stage-content { position: absolute; inset: 0; z-index: 6; pointer-events: none; text-align: center; color: var(--cover-ink); }
     .back-center-minimal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 72%; margin: 0; text-align: center; }
     .back-year-only {
       font-family: 'Metamorphous',Georgia,serif; font-size: 8.2cqw; letter-spacing: 0.16em;
       margin: 0 0 1.4cqw; color: var(--cover-ink);
-      text-shadow: 0 0.75px 0 rgba(255,255,255,0.34), 0 -0.5px 0 rgba(20,24,18,0.16);
+      text-shadow: 0 0.75px 0 rgba(255,255,255,0.34), 0 -0.5px 0 rgba(60,4,10,0.16);
     }
     .back-name-only {
       font-family: 'IM Fell English',Georgia,serif; font-style: italic; font-size: 4.4cqw;
-      letter-spacing: 0.1em; margin: 0; color: var(--cover-ink); opacity: 0.86;
-      text-shadow: 0 0.6px 0 rgba(255,255,255,0.28);
+      letter-spacing: 0.1em; margin: 0; color: var(--cover-ink); opacity: 0.88;
     }
     .back-nav-row { position: absolute; bottom: 11%; left: 0; right: 0; display: flex; justify-content: center; gap: 2.4cqw; pointer-events: auto; }
+
     /* ========= INNER BOOK PAGES ========= */
-    .folio-book { width: 100%; min-height: 920px; background-color: var(--book-mat); border: 1.5px solid var(--outer-line); padding: 12px; position: relative; display: flex; flex-direction: column; overflow: hidden; }
-    .folio-inner { flex: 1; background-color: var(--paper); box-shadow: inset 0 0 85px var(--paper-edge); border: 1px solid var(--inner-border); padding: 36px 38px 32px; position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .folio-book { width: 100%; min-height: 860px; background-color: var(--book-mat); border: 1.5px solid var(--outer-line); padding: 12px; position: relative; display: flex; flex-direction: column; overflow: hidden; }
+    .folio-inner { flex: 1; background-color: var(--paper); box-shadow: inset 0 0 85px var(--paper-edge); border: 1px solid var(--inner-border); padding: 34px 36px 30px; position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
     .folio-content { position: relative; z-index: 3; }
     .folio-corner { position: absolute; width: 34px; height: 34px; color: var(--inner-border); pointer-events: none; opacity: 0.78; z-index: 4; }
     .fc-tl { top: 5px; left: 5px; } .fc-tr { top: 5px; right: 5px; transform: scaleX(-1); }
     .fc-bl { bottom: 5px; left: 5px; transform: scaleY(-1); } .fc-br { bottom: 5px; right: 5px; transform: scale(-1,-1); }
 
-    .book-running-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
-    .main-menu-row { display: flex; gap: 20px; flex-wrap: wrap; font-family: 'Metamorphous',serif; font-size: 0.88rem; letter-spacing: 0.06em; color: var(--ink-soft); }
-    .menu-link { cursor: pointer; padding-bottom: 3px; border-bottom: 1.5px solid transparent; transition: color 0.25s; }
-    .menu-link.active { color: var(--ink); border-bottom-color: var(--foil); }
-    .page-folio-num { font-size: 0.74rem; letter-spacing: 0.12em; color: var(--ink-soft); }
+    /* CENTERED INNER CHAPTER NAVIGATION (NO RIGHT-SIDE LABEL) */
+    .book-running-head {
+      display: flex; justify-content: center; align-items: center;
+      margin-bottom: 22px; padding-bottom: 12px; border-bottom: 0.75px solid var(--rule);
+    }
+    .main-menu-row {
+      display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+      font-family: 'Metamorphous',serif; font-size: 0.84rem; letter-spacing: 0.08em; color: var(--ink-soft);
+    }
+    .menu-link { cursor: pointer; padding-bottom: 3px; border-bottom: 1.5px solid transparent; transition: color 0.25s; white-space: nowrap; }
+    .menu-link:hover { color: var(--ink); }
+    .menu-link.active { color: var(--ink); border-bottom-color: var(--foil); font-weight: 600; }
 
-    .sub-chapter-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; font-family: 'Metamorphous','Cormorant Garamond',serif; font-size: 0.74rem; letter-spacing: 0.05em; color: var(--ink-soft); }
+    .sub-chapter-row { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; font-family: 'Metamorphous','Cormorant Garamond',serif; font-size: 0.74rem; letter-spacing: 0.05em; color: var(--ink-soft); }
     .sub-chap-btn { background: transparent; border: none; padding: 0 0 2px; font-family: inherit; font-size: inherit; letter-spacing: inherit; color: var(--ink-soft); cursor: pointer; border-bottom: 1px solid transparent; }
-    .sub-chap-btn.active { color: var(--foil); border-bottom-color: var(--foil); }
+    .sub-chap-btn.active { color: var(--foil); border-bottom-color: var(--foil); font-weight: 600; }
+
+    /* ========= INDEX (TABLE OF CONTENTS) PAGE ========= */
+    .index-toc-list { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+    .index-toc-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 14px 18px; border: 0.85px solid var(--rule);
+      background: rgba(255,255,255,0.62); cursor: pointer; text-align: left;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      font-family: inherit; color: var(--ink); width: 100%;
+    }
+    .index-toc-item:hover {
+      transform: translateX(3px); background: var(--tint-box); border-color: var(--inner-border);
+    }
+    .index-toc-num { font-family: 'Metamorphous',serif; font-size: 0.92rem; color: var(--foil); letter-spacing: 0.06em; }
+    .index-toc-sub { display: block; font-size: 0.76rem; color: var(--ink-soft); margin-top: 2px; }
+    .index-toc-arrow { font-family: 'Cormorant Garamond',serif; font-size: 1.15rem; color: var(--foil); flex-shrink: 0; }
+    .index-divider-note {
+      margin-top: 22px; padding: 12px 16px; border-left: 2.5px solid var(--inner-border);
+      background: var(--tint-box); font-size: 0.8rem; color: var(--ink); line-height: 1.75;
+    }
 
     .editorial-lead { margin-bottom: 22px; position: relative; }
     .chapter-title-main { font-family: 'Metamorphous',Georgia,serif; font-size: 1.8rem; font-weight: 400; letter-spacing: 0.04em; line-height: 1.15; margin: 0 0 6px; color: var(--ink); }
@@ -365,12 +431,12 @@
     body.is-editing .placed-sticker { pointer-events: auto; cursor: grab; touch-action: none; }
     body.is-editing .placed-sticker:active { cursor: grabbing; }
     body.is-editing .placed-sticker.is-selected { outline: 1.5px dashed var(--foil); outline-offset: 4px; z-index: 15; }
-    .placed-sticker img { width: 100%; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 2px 3px rgba(30,22,16,0.14)); }
+    .placed-sticker img { width: 100%; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 2px 3px rgba(60,4,10,0.14)); }
     .stk-handle { display: none; position: absolute; z-index: 25; }
     body.is-editing .placed-sticker.is-selected .stk-handle { display: flex; align-items: center; justify-content: center; }
     .stk-resize-handle { right: -12px; bottom: -12px; width: 22px; height: 22px; background: var(--paper); border: 1.5px solid var(--foil); color: var(--foil); font-size: 0.72rem; cursor: nwse-resize; touch-action: none; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
     .stk-rotate-handle { left: 50%; top: -28px; transform: translateX(-50%); width: 22px; height: 22px; background: var(--paper); border: 1.5px solid var(--foil); color: var(--foil); font-size: 0.72rem; cursor: grab; touch-action: none; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
-    .stk-del-handle { right: -12px; top: -12px; width: 22px; height: 22px; background: #9c2b2b; border: 1px solid #fff; color: #fff; font-size: 0.78rem; cursor: pointer; line-height: 1; padding: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    .stk-del-handle { right: -12px; top: -12px; width: 22px; height: 22px; background: #78020E; border: 1px solid #fff; color: #fff; font-size: 0.78rem; cursor: pointer; line-height: 1; padding: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
 
     .sticker-drawer { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 640px; background: var(--paper); border: 1.5px solid var(--inner-border); box-shadow: 0 18px 40px rgba(0,0,0,0.24); z-index: 90; display: none; flex-direction: column; overflow: hidden; }
     .sticker-drawer.open { display: flex; animation: settleIn 0.22s ease; }
@@ -383,16 +449,16 @@
 
     /* ========= GRIDS ========= */
     .six-boxes-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-bottom: 24px; }
-    .category-frame-box { border: 0.85px solid var(--rule); padding: 14px 16px 16px; position: relative; background: rgba(255,255,255,0.42); transition: transform 0.35s ease; }
+    .category-frame-box { border: 0.85px solid var(--rule); padding: 14px 16px 16px; position: relative; background: rgba(255,255,255,0.52); transition: transform 0.35s ease; }
     .category-frame-box:hover { transform: translateY(-2px); }
     .category-frame-box.is-focus { border: 1.2px solid var(--inner-border); background: var(--tint-box); }
     .category-frame-box.is-focus::before { content: ''; position: absolute; inset: 3px; border: 0.5px solid var(--inner-border); opacity: 0.45; pointer-events: none; }
     .cat-box-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 6px; }
     .cat-box-title { font-family: 'Metamorphous',serif; font-size: 0.96rem; margin: 0; line-height: 1.2; }
     .cat-box-jp { font-family: 'Shippori Mincho',serif; font-size: 0.68rem; color: var(--ink-soft); display: block; margin-top: 1px; }
-    .focus-mark-jp { font-size: 0.64rem; letter-spacing: 0.08em; color: var(--foil); border: 0.85px solid var(--foil); padding: 1px 6px; white-space: nowrap; background: rgba(255,255,255,0.75); }
-    .focus-toggle-btn { font-family: 'Shippori Mincho',serif; font-size: 0.64rem; letter-spacing: 0.06em; padding: 2px 7px; cursor: pointer; white-space: nowrap; border: 0.85px dashed var(--rule); background: rgba(255,255,255,0.6); color: var(--ink-soft); }
-    .focus-toggle-btn.is-on { border: 0.85px solid var(--foil); color: var(--foil); background: rgba(255,255,255,0.9); font-weight: 600; }
+    .focus-mark-jp { font-size: 0.64rem; letter-spacing: 0.08em; color: var(--foil); border: 0.85px solid var(--foil); padding: 1px 6px; white-space: nowrap; background: rgba(255,255,255,0.8); }
+    .focus-toggle-btn { font-family: 'Shippori Mincho',serif; font-size: 0.64rem; letter-spacing: 0.06em; padding: 2px 7px; cursor: pointer; white-space: nowrap; border: 0.85px dashed var(--rule); background: rgba(255,255,255,0.68); color: var(--ink-soft); }
+    .focus-toggle-btn.is-on { border: 0.85px solid var(--foil); color: var(--foil); background: rgba(255,255,255,0.94); font-weight: 600; }
     .cat-box-body { margin: 0; font-size: 0.8rem; line-height: 1.7; }
     .aside-title-jp { font-size: 0.74rem; letter-spacing: 0.14em; color: var(--foil); margin: 0 0 10px; font-weight: 600; }
     .plain-dash-list { list-style: none; padding: 0; margin: 0; font-size: 0.82rem; line-height: 1.85; color: var(--ink-soft); width: 100%; }
@@ -435,30 +501,30 @@
     .epilogue-essay-title { font-size: 0.74rem; letter-spacing: 0.14em; color: var(--foil); margin: 0 0 8px; font-weight: 600; }
     .epilogue-essay { font-size: 0.86rem; line-height: 1.9; margin: 0; }
 
-    /* ========= ARCHIVE CURTAIN STAGE (CUSTOM CURTAIN.PNG + THEME RECOLOR) ========= */
+    /* ========= ARCHIVE CURTAIN STAGE ========= */
     .archive-stage-box {
       position: relative; overflow: hidden; padding: 32px 30px 28px;
       min-height: 540px; border: 1.2px solid var(--outer-line);
-      background: rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.28);
     }
     .theater-valance { position: absolute; top: 0; left: 0; right: 0; height: 48px; z-index: 16; pointer-events: none; }
     .theater-valance svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.22)); }
 
-   .curtain-panel {
+    .curtain-panel {
       position: absolute; top: 0; bottom: 0; width: 51%; z-index: 14;
       pointer-events: none; overflow: hidden;
       transition: transform 2.4s cubic-bezier(0.25, 0.08, 0.25, 1), opacity 0.7s ease 1.55s;
-      filter: contrast(0.92) saturate(0.76) sepia(0.14);
+      filter: contrast(0.92) saturate(0.84);
     }
     .curtain-panel::after {
       content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-      mix-blend-mode: multiply; opacity: 0.34;
+      mix-blend-mode: multiply; opacity: 0.28;
       background-image:
         url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-        linear-gradient(180deg, rgba(28,20,14,0.28) 0%, transparent 18%, transparent 78%, rgba(28,20,14,0.3) 100%);
+        linear-gradient(180deg, rgba(60,4,10,0.24) 0%, transparent 18%, transparent 78%, rgba(60,4,10,0.26) 100%);
     }
-    .curtain-left { left: 0; transform: translateX(0); transform-origin: left center; box-shadow: 6px 0 22px rgba(24,18,12,0.28); }
-    .curtain-right { right: 0; transform: translateX(0); transform-origin: right center; box-shadow: -6px 0 22px rgba(24,18,12,0.28); }
+    .curtain-left { left: 0; transform: translateX(0); transform-origin: left center; box-shadow: 6px 0 22px rgba(60,4,10,0.25); }
+    .curtain-right { right: 0; transform: translateX(0); transform-origin: right center; box-shadow: -6px 0 22px rgba(60,4,10,0.25); }
     .archive-stage-box.is-resetting .curtain-panel { transition: none !important; }
     .archive-stage-box.curtains-open .curtain-left  { transform: translateX(-100%); opacity: 0; }
     .archive-stage-box.curtains-open .curtain-right { transform: translateX(100%); opacity: 0; }
@@ -475,7 +541,7 @@
 
     .archive-spread { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px 22px; align-items: start; }
     .archive-entry:nth-child(2n) { margin-top: 16px; }
-    .archive-photo-plate { width: 100%; aspect-ratio: 4/3; border: 0.75px solid var(--rule); background: rgba(255,255,255,0.45); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; position: relative; overflow: hidden; transition: transform 0.35s ease; }
+    .archive-photo-plate { width: 100%; aspect-ratio: 4/3; border: 0.75px solid var(--rule); background: rgba(255,255,255,0.55); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; position: relative; overflow: hidden; transition: transform 0.35s ease; }
     body.is-editing .archive-photo-plate { cursor: pointer; }
     .archive-photo-plate img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .archive-photo-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.72); display: none; align-items: center; justify-content: center; font-size: 0.74rem; color: var(--ink); }
@@ -491,7 +557,7 @@
     .folio-btn { background: transparent; border: 0.75px solid var(--ink); color: var(--ink); font-family: 'Shippori Mincho',serif; font-size: 0.72rem; letter-spacing: 0.12em; padding: 5px 12px; cursor: pointer; transition: all 0.25s ease; }
     .folio-btn:hover { background: var(--ink); color: var(--paper); }
 
-    /* ========= ONBOARDING (ONLY PLACE TO PICK THEME COLOR!) ========= */
+    /* ========= ONBOARDING ========= */
     .onboarding-overlay { position: fixed; inset: 0; z-index: 200; background-color: transparent; display: none; align-items: center; justify-content: center; padding: 32px 24px; overflow-y: auto; }
     .onboarding-overlay.open { display: flex; }
     .onboarding-card { width: 100%; max-width: 380px; background: transparent; border: none; box-shadow: none; padding: 0; text-align: center; position: relative; animation: settleIn 0.65s ease; }
@@ -503,18 +569,12 @@
     .onboarding-field-label { display: block; font-size: 0.68rem; letter-spacing: 0.18em; color: var(--ink-soft); margin-bottom: 6px; }
     .onboarding-line-input { width: 100%; max-width: 240px; margin: 0 auto 30px; display: block; background: transparent; border: none; border-bottom: 1px solid var(--outer-line); padding: 7px 4px 5px; text-align: center; font-family: 'Shippori Mincho',serif; font-size: 0.98rem; color: var(--ink); outline: none; }
     .onboarding-line-input::placeholder { color: var(--ink-soft); opacity: 0.45; }
-    .onboarding-swatches { display: flex; justify-content: center; gap: 28px; margin: 12px 0 10px; }
-    .onboarding-swatch { background: transparent; border: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 9px; font-family: 'Cormorant Garamond',serif; font-size: 0.82rem; letter-spacing: 0.08em; color: var(--ink-soft); transition: color 0.25s, transform 0.25s; }
-    .onboarding-swatch.active { color: var(--cover-ink); font-weight: 600; transform: translateY(-2px); }
-    .onboarding-swatch-dot { width: 32px; height: 32px; border-radius: 50% !important; transition: box-shadow 0.25s; }
-    .onboarding-swatch.active .onboarding-swatch-dot { box-shadow: 0 0 0 3.5px var(--desk-bg), 0 0 0 4.5px var(--outer-line); }
-    .onboarding-note { font-size: 0.66rem; color: var(--ink-soft); margin: 0 0 30px; opacity: 0.72; letter-spacing: 0.04em; }
-    .onboarding-start-btn { display: inline-block; padding: 9px 38px; background: var(--outer-line); border: none; color: var(--cover-bg); font-family: 'Metamorphous',serif; font-size: 0.76rem; letter-spacing: 0.24em; cursor: pointer; transition: opacity 0.25s, transform 0.25s; }
+    .onboarding-start-btn { display: inline-block; padding: 9px 38px; background: var(--outer-line); border: none; color: var(--paper); font-family: 'Metamorphous',serif; font-size: 0.76rem; letter-spacing: 0.24em; cursor: pointer; transition: opacity 0.25s, transform 0.25s; }
     .onboarding-start-btn:hover { opacity: 0.86; transform: translateY(-1px); }
     .onboarding-login-link { display: block; margin: 16px auto 0; background: transparent; border: none; color: var(--ink-soft); font-family: 'Shippori Mincho',serif; font-size: 0.7rem; letter-spacing: 0.04em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: 0.8; }
 
     /* ========= MODALS ========= */
-    .guide-backdrop { position: fixed; inset: 0; background: rgba(25,22,24,0.48); backdrop-filter: blur(2px); z-index: 250; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .guide-backdrop { position: fixed; inset: 0; background: rgba(45,10,16,0.48); backdrop-filter: blur(2px); z-index: 250; display: none; align-items: center; justify-content: center; padding: 16px; }
     .guide-backdrop.open { display: flex; animation: settleIn 0.25s ease; }
     .guide-sheet { width: 100%; max-width: 580px; max-height: 88vh; background: var(--paper); border: 1.5px solid var(--inner-border); box-shadow: 0 24px 48px rgba(0,0,0,0.28); display: flex; flex-direction: column; overflow: hidden; }
     .guide-sheet.is-narrow { max-width: 420px; }
@@ -535,22 +595,35 @@
     .auth-tab { flex: 1; background: transparent; border: 1px solid var(--rule); padding: 7px 10px; font-family: 'Shippori Mincho',serif; font-size: 0.8rem; color: var(--ink-soft); cursor: pointer; }
     .auth-tab.active { background: var(--foil); border-color: var(--foil); color: var(--paper); }
     .auth-msg { font-size: 0.76rem; margin: 8px 0 0; line-height: 1.5; min-height: 1.2em; }
-    .auth-msg.is-error { color: #9c2b2b; }
+    .auth-msg.is-error { color: #78020E; }
     .auth-msg.is-ok { color: var(--foil); }
     .auth-submit-btn { width: 100%; margin-top: 10px; padding: 9px 14px; background: var(--foil); border: 1px solid var(--foil); color: var(--paper); font-family: 'Shippori Mincho',serif; font-size: 0.86rem; letter-spacing: 0.1em; cursor: pointer; }
     .auth-submit-btn:disabled { opacity: 0.6; cursor: wait; }
 
+    /* ========= MOBILE RESPONSIVE ========= */
     @media (max-width: 600px) {
-      .folio-inner { padding: 28px 18px 26px; }
-      .archive-stage-box { padding: 24px 18px 22px; }
-      .six-boxes-grid, .epilogue-dual-grid, .epilogue-closing-spread, .archive-spread { grid-template-columns: 1fr; gap: 20px; }
+      body { padding: 10px 8px 88px; }
+      .study-bar-wrap { padding: 6px 10px 8px; margin-bottom: 10px; }
+      .top-row { justify-content: space-between; }
+      .top-row-actions { gap: 6px; padding: 7px 0; }
+      .mode-pill { font-size: 0.7rem; padding: 5px 9px; }
+      .zoom-pill-group { display: none; }
+      .top-row-tabs { gap: 4px 10px; padding-top: 6px; }
+      .study-tab { font-size: 0.7rem; letter-spacing: 0.06em; padding: 4px 4px; }
+      .folio-book { padding: 8px; min-height: 680px; }
+      .folio-inner { padding: 24px 16px 22px; }
+      .main-menu-row { gap: 14px; font-size: 0.74rem; }
+      .archive-stage-box { padding: 22px 14px 20px; }
+      .six-boxes-grid, .epilogue-dual-grid, .epilogue-closing-spread, .archive-spread { grid-template-columns: 1fr; gap: 18px; }
       .archive-entry:nth-child(2n) { margin-top: 0; }
       .goal-meta-grid { grid-template-columns: 1fr; gap: 2px; }
       .goal-meta-label { margin-top: 6px; color: var(--foil); }
+      .index-toc-item { padding: 12px 14px; }
+      .folio-footer { flex-wrap: wrap; gap: 8px; font-size: 0.68rem; }
     }
   </style>
 </head>
-<body data-theme="sage">
+<body data-theme="icecrimson">
   <div class="ambient-stars" id="ambientStars" aria-hidden="true"></div>
 
   <svg width="0" height="0" style="position:absolute;">
@@ -596,7 +669,7 @@
     </div>
   </div>
 
-  <!-- INITIAL WELCOME SCREEN (ONLY PLACE TO PICK THEME COLOR) -->
+  <!-- INITIAL WELCOME SCREEN -->
   <div class="onboarding-overlay" id="onboardingOverlay">
     <div class="onboarding-card">
       <div class="onboarding-preview">
@@ -607,43 +680,38 @@
       </div>
       <label class="onboarding-field-label" for="onboardNameInput">NAME</label>
       <input class="onboarding-line-input" id="onboardNameInput" placeholder="お名前を入力" maxlength="28">
-      <span class="onboarding-field-label">COLOR</span>
-      <div class="onboarding-swatches">
-        <button type="button" class="onboarding-swatch active" data-onboard-theme="sage">
-          <span class="onboarding-swatch-dot" style="background:linear-gradient(135deg,#7b8c63 52%,#ebd0d5 52%);"></span>
-          <span>Sage</span>
-        </button>
-        <button type="button" class="onboarding-swatch" data-onboard-theme="plum">
-          <span class="onboarding-swatch-dot" style="background:linear-gradient(135deg,#4f0c28 52%,#c5d2f8 52%);"></span>
-          <span>Plum</span>
-        </button>
-        <button type="button" class="onboarding-swatch" data-onboard-theme="primrose">
-          <span class="onboarding-swatch-dot" style="background:linear-gradient(135deg,#f1e379 52%,#5054a8 52%);"></span>
-          <span>Primrose</span>
-        </button>
-      </div>
-      <p class="onboarding-note">カラーは決定後、変更できません</p>
       <button type="button" class="onboarding-start-btn" id="onboardStartBtn">OPEN</button>
       <button type="button" class="onboarding-login-link" id="onboardLoginBtn">すでにアカウントがある方はログイン</button>
     </div>
   </div>
 
-  <!-- TOP NAVIGATION: 1) LOGIN  2) ACTIONS  3) PAGE TABS (NO THEME SWITCHER) -->
+  <!-- TOP NAVIGATION -->
   <div class="study-bar-wrap">
     <div class="top-row">
-      <span class="save-status" id="saveStatus"></span>
-      <button class="tool-btn" id="exportJsonBtn">保存</button>
-      <button class="tool-btn" id="importJsonBtn">読込</button>
-      <span id="authBarSlot" class="study-group"></span>
+      <div class="top-row-left">
+        <span class="save-status" id="saveStatus"></span>
+      </div>
+      <div class="top-row-right">
+        <button class="tool-btn" id="exportJsonBtn">保存</button>
+        <button class="tool-btn" id="importJsonBtn">読込</button>
+        <span id="authBarSlot" class="study-group"></span>
+      </div>
     </div>
     <div class="top-row-actions">
       <button class="mode-pill" id="editModeBtn">✎ 編集モード</button>
       <button class="mode-pill" id="stickerToggleBtn">✦ シール</button>
       <button class="mode-pill" id="openGuideBtn">ガイド</button>
       <button class="mode-pill" id="sampleToggleBtn">見本</button>
+      <div class="zoom-pill-group" id="zoomControls" title="画面の表示サイズを調整">
+        <button type="button" class="zoom-btn is-active" id="zoomFitBtn">全体</button>
+        <button type="button" class="zoom-btn" id="zoomOutBtn">−</button>
+        <span class="zoom-label" id="zoomLabel">自動</span>
+        <button type="button" class="zoom-btn" id="zoomInBtn">＋</button>
+      </div>
     </div>
     <div class="top-row-tabs">
       <button class="study-tab active" data-screen="cover">COVER</button>
+      <button class="study-tab" data-screen="index">INDEX</button>
       <button class="study-tab" data-screen="year">MY YEAR</button>
       <button class="study-tab" data-screen="path">MY PATH</button>
       <button class="study-tab" data-screen="book">MY BOOK</button>
@@ -653,163 +721,198 @@
 
   <div class="context-ribbon" id="contextRibbon" style="display:none;"></div>
 
-  <!-- BOOK VIEWPORT -->
-  <div class="book-viewport" id="bookViewport">
-    <div class="stage active" id="screen-cover">
-      <div class="unified-book-shell">
-        <article class="floral-cover">
-          <div class="cover-center-glow"></div>
-          <div class="paper-wear-layer"></div>
-          <div class="paper-scuff-vignette"></div>
-          <div class="cover-sparkles" id="coverSparkles" aria-hidden="true"></div>
-          <div class="cover-clean-border" id="coverCleanBorder"></div>
-          <div class="cover-floral-img-wrap" id="coverFloralWrap"><img id="coverFloralImg" alt="Cover Frame"></div>
-          <div class="cover-stage-content" id="coverStageContent"></div>
-        </article>
-      </div>
-    </div>
-
-    <div class="stage" id="screen-year">
-      <div class="unified-book-shell is-inner">
-        <main class="folio-book">
-          <div class="folio-inner">
-            <div class="wallpaper-pattern-layer"></div>
+  <!-- BOOK VIEWPORT WITH ZOOM SUPPORT -->
+  <div class="book-zoom-outer" id="bookZoomOuter">
+    <div class="book-viewport" id="bookViewport">
+      <div class="stage active" id="screen-cover">
+        <div class="unified-book-shell">
+          <article class="floral-cover">
+            <div class="cover-center-glow"></div>
             <div class="paper-wear-layer"></div>
             <div class="paper-scuff-vignette"></div>
-            <svg class="folio-corner fc-tl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <svg class="folio-corner fc-tr" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <svg class="folio-corner fc-bl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <svg class="folio-corner fc-br" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <div class="folio-content">
-              <nav class="book-running-head">
-                <div class="main-menu-row">
-                  <span class="menu-link active" data-screen-jump="year">MY YEAR</span>
-                  <span class="menu-link" data-screen-jump="path">MY PATH</span>
-                  <span class="menu-link" data-screen-jump="book">MY BOOK</span>
+            <div class="cover-sparkles" id="coverSparkles" aria-hidden="true"></div>
+            <div class="cover-clean-border" id="coverCleanBorder"></div>
+            <div class="cover-floral-img-wrap" id="coverFloralWrap"><img id="coverFloralImg" alt="Cover Frame"></div>
+            <div class="cover-stage-content" id="coverStageContent"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- INDEX (TABLE OF CONTENTS) -->
+      <div class="stage" id="screen-index">
+        <div class="unified-book-shell is-inner">
+          <main class="folio-book">
+            <div class="folio-inner">
+              <div class="wallpaper-pattern-layer"></div>
+              <div class="paper-wear-layer"></div>
+              <div class="paper-scuff-vignette"></div>
+              <svg class="folio-corner fc-tl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-tr" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-bl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-br" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <div class="folio-content">
+                <nav class="book-running-head">
+                  <div class="main-menu-row">
+                    <span class="menu-link active" data-screen-jump="index">INDEX</span>
+                    <span class="menu-link" data-screen-jump="year">MY YEAR</span>
+                    <span class="menu-link" data-screen-jump="path">MY PATH</span>
+                    <span class="menu-link" data-screen-jump="book">MY BOOK</span>
+                  </div>
+                </nav>
+                <div id="indexDynamicRoot"></div>
+              </div>
+              <footer class="folio-footer">
+                <button class="folio-btn" data-screen-jump="cover">← COVER</button>
+                <span class="footer-year-label">2027年 マスタープラン</span>
+                <button class="folio-btn" data-screen-jump="year">MY YEAR →</button>
+              </footer>
+            </div>
+          </main>
+        </div>
+      </div>
+
+      <div class="stage" id="screen-year">
+        <div class="unified-book-shell is-inner">
+          <main class="folio-book">
+            <div class="folio-inner">
+              <div class="wallpaper-pattern-layer"></div>
+              <div class="paper-wear-layer"></div>
+              <div class="paper-scuff-vignette"></div>
+              <svg class="folio-corner fc-tl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-tr" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-bl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-br" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <div class="folio-content">
+                <nav class="book-running-head">
+                  <div class="main-menu-row">
+                    <span class="menu-link" data-screen-jump="index">INDEX</span>
+                    <span class="menu-link active" data-screen-jump="year">MY YEAR</span>
+                    <span class="menu-link" data-screen-jump="path">MY PATH</span>
+                    <span class="menu-link" data-screen-jump="book">MY BOOK</span>
+                  </div>
+                </nav>
+                <div class="sub-chapter-row">
+                  <div>
+                    <button class="sub-chap-btn active" data-year-sub="deck">01. THE DECK</button> &nbsp;
+                    <button class="sub-chap-btn" data-year-sub="becoming">02. BECOMING</button> &nbsp;
+                    <button class="sub-chap-btn" data-year-sub="living">03. LIVING</button>
+                  </div>
                 </div>
-                <span class="page-folio-num">一年の全体像</span>
-              </nav>
-              <div class="sub-chapter-row">
-                <div>
-                  <button class="sub-chap-btn active" data-year-sub="deck">01. THE DECK</button> &nbsp;
-                  <button class="sub-chap-btn" data-year-sub="becoming">02. BECOMING</button> &nbsp;
-                  <button class="sub-chap-btn" data-year-sub="living">03. LIVING</button>
+                <div class="sub-panel active" id="year-deck"></div>
+                <div class="sub-panel" id="year-becoming"></div>
+                <div class="sub-panel" id="year-living"></div>
+              </div>
+              <footer class="folio-footer">
+                <button class="folio-btn" data-screen-jump="index">← INDEX</button>
+                <span class="footer-year-label">2027年 マスタープラン</span>
+                <button class="folio-btn" data-screen-jump="path">MY PATH →</button>
+              </footer>
+            </div>
+          </main>
+        </div>
+      </div>
+
+      <div class="stage" id="screen-path">
+        <div class="unified-book-shell is-inner">
+          <main class="folio-book">
+            <div class="folio-inner">
+              <div class="wallpaper-pattern-layer"></div>
+              <div class="paper-wear-layer"></div>
+              <div class="paper-scuff-vignette"></div>
+              <svg class="folio-corner fc-tl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-tr" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-bl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-br" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <div class="folio-content">
+                <nav class="book-running-head">
+                  <div class="main-menu-row">
+                    <span class="menu-link" data-screen-jump="index">INDEX</span>
+                    <span class="menu-link" data-screen-jump="year">MY YEAR</span>
+                    <span class="menu-link active" data-screen-jump="path">MY PATH</span>
+                    <span class="menu-link" data-screen-jump="book">MY BOOK</span>
+                  </div>
+                </nav>
+                <div id="pathDynamicRoot" class="sticker-page-host"></div>
+              </div>
+              <footer class="folio-footer">
+                <button class="folio-btn" data-screen-jump="year">← MY YEAR</button>
+                <span id="pathFooterLabel">2027年 1月</span>
+                <button class="folio-btn" data-screen-jump="book">MY BOOK →</button>
+              </footer>
+            </div>
+          </main>
+        </div>
+      </div>
+
+      <div class="stage" id="screen-book">
+        <div class="unified-book-shell is-inner">
+          <main class="folio-book">
+            <div class="folio-inner">
+              <div class="wallpaper-pattern-layer"></div>
+              <div class="paper-wear-layer"></div>
+              <div class="paper-scuff-vignette"></div>
+              <svg class="folio-corner fc-tl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-tr" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-bl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <svg class="folio-corner fc-br" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+              <div class="folio-content">
+                <nav class="book-running-head">
+                  <div class="main-menu-row">
+                    <span class="menu-link" data-screen-jump="index">INDEX</span>
+                    <span class="menu-link" data-screen-jump="year">MY YEAR</span>
+                    <span class="menu-link" data-screen-jump="path">MY PATH</span>
+                    <span class="menu-link active" data-screen-jump="book">MY BOOK</span>
+                  </div>
+                </nav>
+                <div class="sub-chapter-row">
+                  <div>
+                    <button class="sub-chap-btn active" data-book-sub="epilogue">05. EPILOGUE — 総まとめ</button> &nbsp;
+                    <button class="sub-chap-btn" data-book-sub="archive">06. THE ARCHIVE — 思い出と達成</button>
+                  </div>
+                  <button class="tool-btn" id="replayCurtainBtn" style="display:none;">幕をもう一度開く</button>
+                </div>
+                <div class="sub-panel active" id="book-epilogue"></div>
+                <div class="sub-panel" id="book-archive">
+                  <div class="archive-stage-box" id="archiveStageBox">
+                    <div class="theater-valance" id="theaterValance" aria-hidden="true">
+                      <svg viewBox="0 0 600 54" preserveAspectRatio="none">
+                        <path d="M0,0 L600,0 L600,24 Q550,52 500,24 Q450,52 400,24 Q350,52 300,24 Q250,52 200,24 Q150,52 100,24 Q50,52 0,24 Z" fill="url(#velvetValanceGrad)"/>
+                        <path d="M0,24 Q50,52 100,24 Q150,52 200,24 Q250,52 300,24 Q350,52 400,24 Q450,52 500,24 Q550,52 600,24" fill="none" stroke="var(--curtain-gold)" stroke-width="2.2"/>
+                      </svg>
+                    </div>
+                    <div class="curtain-tieback-edge is-left" aria-hidden="true"></div>
+                    <div class="curtain-tieback-edge is-right" aria-hidden="true"></div>
+                    <div class="curtain-panel curtain-left" id="curtainLeft">
+                      <svg viewBox="0 0 300 620" preserveAspectRatio="none"><path d="M0,0 L300,0 L300,620 L0,620 Z" fill="url(#velvetLeftGrad)"/></svg>
+                    </div>
+                    <div class="curtain-panel curtain-right" id="curtainRight">
+                      <svg viewBox="0 0 300 620" preserveAspectRatio="none"><g transform="translate(300,0) scale(-1,1)"><path d="M0,0 L300,0 L300,620 L0,620 Z" fill="url(#velvetLeftGrad)"/></g></svg>
+                    </div>
+                    <div id="archiveDynamicRoot" class="sticker-page-host"></div>
+                  </div>
                 </div>
               </div>
-              <div class="sub-panel active" id="year-deck"></div>
-              <div class="sub-panel" id="year-becoming"></div>
-              <div class="sub-panel" id="year-living"></div>
+              <footer class="folio-footer">
+                <button class="folio-btn" data-screen-jump="path">← MY PATH</button>
+                <span class="footer-year-label">2027年 マスタープラン</span>
+                <button class="folio-btn" data-screen-jump="back">BACK COVER →</button>
+              </footer>
             </div>
-            <footer class="folio-footer">
-              <button class="folio-btn" data-screen-jump="cover">← COVER</button>
-              <span class="footer-year-label">2027年 マスタープラン</span>
-              <button class="folio-btn" data-screen-jump="path">MY PATH →</button>
-            </footer>
-          </div>
-        </main>
+          </main>
+        </div>
       </div>
-    </div>
 
-    <div class="stage" id="screen-path">
-      <div class="unified-book-shell is-inner">
-        <main class="folio-book">
-          <div class="folio-inner">
-            <div class="wallpaper-pattern-layer"></div>
+      <div class="stage" id="screen-back">
+        <div class="unified-book-shell">
+          <article class="floral-cover">
+            <div class="cover-center-glow"></div>
             <div class="paper-wear-layer"></div>
-            <div class="paper-scuff-vignette"></div>
-            <svg class="folio-corner fc-tl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <svg class="folio-corner fc-tr" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <svg class="folio-corner fc-bl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <svg class="folio-corner fc-br" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <div class="folio-content">
-              <nav class="book-running-head">
-                <div class="main-menu-row">
-                  <span class="menu-link" data-screen-jump="year">MY YEAR</span>
-                  <span class="menu-link active" data-screen-jump="path">MY PATH</span>
-                  <span class="menu-link" data-screen-jump="book">MY BOOK</span>
-                </div>
-                <span class="page-folio-num">今取り組んでいること</span>
-              </nav>
-              <div id="pathDynamicRoot" class="sticker-page-host"></div>
-            </div>
-            <footer class="folio-footer">
-              <button class="folio-btn" data-screen-jump="year">← MY YEAR</button>
-              <span id="pathFooterLabel">2027年 1月</span>
-              <button class="folio-btn" data-screen-jump="book">MY BOOK →</button>
-            </footer>
-          </div>
-        </main>
-      </div>
-    </div>
-
-    <div class="stage" id="screen-book">
-      <div class="unified-book-shell is-inner">
-        <main class="folio-book">
-          <div class="folio-inner">
-            <div class="wallpaper-pattern-layer"></div>
-            <div class="paper-wear-layer"></div>
-            <div class="paper-scuff-vignette"></div>
-            <svg class="folio-corner fc-tl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <svg class="folio-corner fc-tr" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <svg class="folio-corner fc-bl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <svg class="folio-corner fc-br" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
-            <div class="folio-content">
-              <nav class="book-running-head">
-                <div class="main-menu-row">
-                  <span class="menu-link" data-screen-jump="year">MY YEAR</span>
-                  <span class="menu-link" data-screen-jump="path">MY PATH</span>
-                  <span class="menu-link active" data-screen-jump="book">MY BOOK</span>
-                </div>
-                <span class="page-folio-num">記録と振り返り</span>
-              </nav>
-              <div class="sub-chapter-row">
-                <div>
-                  <button class="sub-chap-btn active" data-book-sub="epilogue">05. EPILOGUE — 総まとめ</button> &nbsp;
-                  <button class="sub-chap-btn" data-book-sub="archive">06. THE ARCHIVE — 思い出と達成</button>
-                </div>
-                <button class="tool-btn" id="replayCurtainBtn" style="display:none;">幕をもう一度開く</button>
-              </div>
-              <div class="sub-panel active" id="book-epilogue"></div>
-              <div class="sub-panel" id="book-archive">
-                <div class="archive-stage-box" id="archiveStageBox">
-                  <div class="theater-valance" id="theaterValance" aria-hidden="true">
-                    <svg viewBox="0 0 600 54" preserveAspectRatio="none">
-                      <path d="M0,0 L600,0 L600,24 Q550,52 500,24 Q450,52 400,24 Q350,52 300,24 Q250,52 200,24 Q150,52 100,24 Q50,52 0,24 Z" fill="url(#velvetValanceGrad)"/>
-                      <path d="M0,24 Q50,52 100,24 Q150,52 200,24 Q250,52 300,24 Q350,52 400,24 Q450,52 500,24 Q550,52 600,24" fill="none" stroke="var(--curtain-gold)" stroke-width="2.2"/>
-                    </svg>
-                  </div>
-                  <div class="curtain-tieback-edge is-left" aria-hidden="true"></div>
-                  <div class="curtain-tieback-edge is-right" aria-hidden="true"></div>
-                  <div class="curtain-panel curtain-left" id="curtainLeft">
-                    <svg viewBox="0 0 300 620" preserveAspectRatio="none"><path d="M0,0 L300,0 L300,620 L0,620 Z" fill="url(#velvetLeftGrad)"/></svg>
-                  </div>
-                  <div class="curtain-panel curtain-right" id="curtainRight">
-                    <svg viewBox="0 0 300 620" preserveAspectRatio="none"><g transform="translate(300,0) scale(-1,1)"><path d="M0,0 L300,0 L300,620 L0,620 Z" fill="url(#velvetLeftGrad)"/></g></svg>
-                  </div>
-                  <div id="archiveDynamicRoot" class="sticker-page-host"></div>
-                </div>
-              </div>
-            </div>
-            <footer class="folio-footer">
-              <button class="folio-btn" data-screen-jump="path">← MY PATH</button>
-              <span class="footer-year-label">2027年 マスタープラン</span>
-              <button class="folio-btn" data-screen-jump="back">BACK COVER →</button>
-            </footer>
-          </div>
-        </main>
-      </div>
-    </div>
-
-    <div class="stage" id="screen-back">
-      <div class="unified-book-shell">
-        <article class="floral-cover">
-          <div class="cover-center-glow"></div>
-          <div class="paper-wear-layer"></div>
-          <div class="back-scuff-vignette"></div>
-          <div class="cover-clean-border" id="backCleanBorder"></div>
-          <div class="cover-floral-img-wrap" id="backFloralWrap"><img id="backFloralImg" alt="Back Cover Frame"></div>
-          <div class="back-stage-content" id="backStageContent"></div>
-        </article>
+            <div class="back-scuff-vignette"></div>
+            <div class="cover-clean-border" id="backCleanBorder"></div>
+            <div class="cover-floral-img-wrap" id="backFloralWrap"><img id="backFloralImg" alt="Back Cover Frame"></div>
+            <div class="back-stage-content" id="backStageContent"></div>
+          </article>
+        </div>
       </div>
     </div>
   </div>

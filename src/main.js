@@ -37,12 +37,6 @@ const STICKER_PALETTE = [
   { id: 'tyle5', label: '飾り4', src: imgUrl('tyle5.png') }
 ];
 
-const THEME_RGB = {
-  sage:     { hi: [176, 194, 152], mid: [108, 128, 86], dark: [42, 62, 38] },
-  plum:     { hi: [197, 210, 248], mid: [132, 92, 122], dark: [79, 12, 40] },
-  primrose: { hi: [241, 227, 121], mid: [122, 124, 178], dark: [48, 51, 98] }
-};
-
 const DEFAULT_COVER_SETTINGS = {
   frameScale: 100, topTrimPct: 0, bottomTrimPct: 0, leftTrimPct: 0,
   rightTrimPct: 0, eraserPct: 0, colorizeFrame: true, mirrorFrame: false
@@ -228,7 +222,7 @@ const CATEGORY_PLACEHOLDERS = {
 
 function createBlankPlan() {
   return {
-    version: 4, onboardingDone: false, theme: 'sage',
+    version: 5, onboardingDone: false, theme: 'icecrimson',
     cover: { topLabel: 'MASTER PLAN', year: '2027', edition: 'Year of the Lamb', ownerName: '', ...DEFAULT_COVER_SETTINGS },
     stickers: {},
     year: {
@@ -310,7 +304,8 @@ function normalizePlan(p) {
   const base = createBlankPlan();
   if (!p || typeof p !== 'object') return base;
   const merged = { ...base, ...p, cover: { ...base.cover, ...(p.cover || {}) } };
-  if (!p.version || p.version < 4) { merged.cover = { ...merged.cover, ...DEFAULT_COVER_SETTINGS }; merged.version = 4; }
+  if (!p.version || p.version < 5) { merged.cover = { ...merged.cover, ...DEFAULT_COVER_SETTINGS }; merged.version = 5; }
+  merged.theme = 'icecrimson';
   merged.stickers = p.stickers && typeof p.stickers === 'object' ? p.stickers : {};
   if (typeof p.onboardingDone !== 'boolean') {
     const nm = (merged.cover.ownerName || '').trim();
@@ -324,7 +319,7 @@ const LAMB_KEY = 'design_study_lamb_v6';
 const FLORAL_KEY = 'design_study_floral_v20';
 const CURTAIN_KEY = 'design_study_curtain_v20';
 const WALLPAPER_KEY = 'design_study_wallpaper_v13';
-const SCREEN_ORDER = ['cover', 'year', 'path', 'book', 'back'];
+const SCREEN_ORDER = ['cover', 'index', 'year', 'path', 'book', 'back'];
 
 let isOwnerMode = new URLSearchParams(window.location.search).get('owner') === '1';
 let currentUser = null, lastLoadedUserId = null, authMode = 'login';
@@ -334,6 +329,9 @@ let currentScreen = 'cover', currentYearSub = 'deck', currentBookSub = 'epilogue
 let guideStep = 1, isTurningPage = false;
 let rawLambMask = '', customFloralUrl = '', customCurtainUrl = '', customWallpaperMask = '';
 let selectedStickerId = null, activePhotoCallback = null, saveTimer = null, curtainTimer = null;
+
+// Zoom state for desktop full-page viewing
+let zoomMode = 'fit', manualZoom = 0.85, currentAppliedZoom = 1;
 
 const getActivePlan = () => (isSampleMode ? samplePlan : userPlan);
 const getCurrentStickerPageKey = () =>
@@ -345,6 +343,39 @@ const uid = (p = 'id') => p + '_' + Math.random().toString(36).slice(2, 9);
 const autoGrowTextarea = (el) => { if (!el) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; };
 const autoGrowAll = () => document.querySelectorAll('.book-textarea').forEach(autoGrowTextarea);
 const lerpRgb = (c1, c2, t) => [Math.round(c1[0]+(c2[0]-c1[0])*t), Math.round(c1[1]+(c2[1]-c1[1])*t), Math.round(c1[2]+(c2[2]-c1[2])*t)];
+
+function applyBookZoom() {
+  const outer = document.getElementById('bookZoomOuter');
+  const vp = document.getElementById('bookViewport');
+  const fitBtn = document.getElementById('zoomFitBtn');
+  const label = document.getElementById('zoomLabel');
+  if (!outer || !vp) return;
+
+  if (window.innerWidth <= 600) {
+    currentAppliedZoom = 1;
+    vp.style.transform = '';
+    outer.style.height = '';
+    if (label) label.textContent = '100%';
+    return;
+  }
+
+  const activeStage = screens[currentScreen];
+  const naturalH = activeStage ? activeStage.scrollHeight : vp.scrollHeight;
+  let scale = manualZoom;
+  if (zoomMode === 'fit') {
+    const bar = document.querySelector('.study-bar-wrap');
+    const barH = bar ? bar.getBoundingClientRect().height : 120;
+    const availH = Math.max(420, window.innerHeight - barH - 42);
+    scale = naturalH > 0 ? Math.min(1, Math.max(0.54, availH / naturalH)) : 0.85;
+  }
+  currentAppliedZoom = +scale.toFixed(3);
+  vp.style.transform = `scale(${currentAppliedZoom})`;
+  if (naturalH > 0) outer.style.height = Math.ceil(naturalH * currentAppliedZoom) + 'px';
+  if (fitBtn) fitBtn.classList.toggle('is-active', zoomMode === 'fit');
+  if (label) label.textContent = Math.round(currentAppliedZoom * 100) + '%';
+}
+
+window.addEventListener('resize', () => applyBookZoom());
 
 function setSaveStatus(text, autoClear = false) {
   const el = document.getElementById('saveStatus'); if (!el) return; el.textContent = text;
@@ -379,7 +410,6 @@ function showOnboardingIfNeeded() {
   if (open) {
     document.getElementById('onboardNameInput').value = (name && name !== 'Your Name') ? name : '';
     document.getElementById('onboardPreviewName').textContent = (name && name !== 'Your Name') ? name : 'Your Name';
-    document.querySelectorAll('[data-onboard-theme]').forEach(b => b.classList.toggle('active', b.dataset.onboardTheme === (userPlan.theme || 'sage')));
   }
 }
 
@@ -415,7 +445,7 @@ function renderAuthBar() {
     slot.innerHTML = `<span class="auth-email-badge">${escapeHtml(currentUser.email || '')}</span><button class="tool-btn" id="logoutBtn">ログアウト</button>`;
     document.getElementById('logoutBtn').addEventListener('click', async () => { await supabase.auth.signOut(); });
   } else {
-    slot.innerHTML = '<button class="mode-pill" id="openAuthBtn" style="padding:2px 10px;font-size:0.7rem;">ログイン / 新規登録</button>';
+    slot.innerHTML = '<button class="mode-pill" id="openAuthBtn" style="padding:3px 10px;font-size:0.7rem;">ログイン / 新規登録</button>';
     document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal('login'));
   }
 }
@@ -439,11 +469,30 @@ async function loadCloudPlanForUser(user) {
 
 const screens = {
   cover: document.getElementById('screen-cover'),
+  index: document.getElementById('screen-index'),
   year: document.getElementById('screen-year'),
   path: document.getElementById('screen-path'),
   book: document.getElementById('screen-book'),
   back: document.getElementById('screen-back')
 };
+
+function switchYearSub(sub) {
+  currentYearSub = sub;
+  selectedStickerId = null;
+  document.querySelectorAll('[data-year-sub]').forEach(x => x.classList.toggle('active', x.dataset.yearSub === sub));
+  ['deck','becoming','living'].forEach(id => document.getElementById('year-'+id).classList.toggle('active', id === sub));
+  setTimeout(() => { autoGrowAll(); applyBookZoom(); }, 20);
+}
+
+function switchBookSub(sub) {
+  currentBookSub = sub;
+  selectedStickerId = null;
+  document.querySelectorAll('[data-book-sub]').forEach(x => x.classList.toggle('active', x.dataset.bookSub === sub));
+  ['epilogue','archive'].forEach(id => document.getElementById('book-'+id).classList.toggle('active', id === sub));
+  document.getElementById('replayCurtainBtn').style.display = sub === 'archive' ? 'inline-block' : 'none';
+  if (sub === 'archive') triggerArchiveCurtains();
+  setTimeout(() => { autoGrowAll(); applyBookZoom(); }, 20);
+}
 
 function showScreen(name, instant = false) {
   if (!screens[name] || (name === currentScreen && !instant) || isTurningPage) return;
@@ -454,8 +503,8 @@ function showScreen(name, instant = false) {
 
   const onArrived = () => {
     if (name === 'book' && currentBookSub === 'archive') triggerArchiveCurtains();
-    setTimeout(autoGrowAll, 40);
-    if (name === 'cover' || name === 'back') {
+    setTimeout(() => { autoGrowAll(); applyBookZoom(); }, 40);
+    if (name === 'cover' || name === 'index' || name === 'back') {
       document.getElementById('stickerDrawer').classList.remove('open');
       document.getElementById('stickerToggleBtn').classList.remove('is-active');
     }
@@ -477,6 +526,7 @@ function showScreen(name, instant = false) {
     prevEl.classList.remove('is-leaving','is-leaving-back');
     nextEl.classList.remove('is-entering','is-entering-back');
     isTurningPage = false;
+    applyBookZoom();
   }, 1220);
 }
 
@@ -499,10 +549,9 @@ function updateModeUI() {
     document.getElementById('exitSampleBtn').onclick = () => toggleSampleMode(false);
     document.getElementById('copySampleBtn').onclick = () => {
       if (confirm('見本の内容をコピーしますか？')) {
-        const kn = userPlan.cover.ownerName, kt = userPlan.theme;
+        const kn = userPlan.cover.ownerName;
         userPlan = normalizePlan(JSON.parse(JSON.stringify(samplePlan)));
         if (kn) userPlan.cover.ownerName = kn;
-        if (kt) userPlan.theme = kt;
         userPlan.onboardingDone = true; isSampleMode = false; isEditMode = true;
         scheduleSave(); renderEverything();
       }
@@ -537,7 +586,7 @@ async function buildStickerDrawer() {
 
 async function addStickerToCurrentPage(rawSrc) {
   if (isSampleMode) return;
-  if (currentScreen === 'cover' || currentScreen === 'back') showScreen('year');
+  if (currentScreen === 'cover' || currentScreen === 'index' || currentScreen === 'back') showScreen('year');
   if (!isEditMode) isEditMode = true;
   const pageKey = getCurrentStickerPageKey() || 'year-deck';
   if (!userPlan.stickers[pageKey]) userPlan.stickers[pageKey] = [];
@@ -647,7 +696,7 @@ function syncOwnerSliders() {
 
 function renderThemeAndFooters() {
   const p = getActivePlan(), c = p.cover;
-  document.body.setAttribute('data-theme', p.theme || 'sage');
+  document.body.setAttribute('data-theme', p.theme || 'icecrimson');
   document.documentElement.style.setProperty('--frame-scale', (c.frameScale ?? 100) + '%');
   syncOwnerSliders();
   document.querySelectorAll('.footer-year-label').forEach(el => el.textContent = (c.year || '2027') + '年 マスタープラン');
@@ -673,7 +722,7 @@ function renderCoverAndBack() {
     + `<div class="lamb-drop-zone" id="lambDropZone"><img id="lambPreviewImg" style="${rawLambMask?'display:block;':'display:none;'}" alt="Lamb"></div>`
     + '<button class="open-folio-btn" id="openBookBtn">OPEN</button>';
 
-  document.getElementById('openBookBtn').addEventListener('click', () => showScreen('year'));
+  document.getElementById('openBookBtn').addEventListener('click', () => showScreen('index'));
   document.getElementById('lambDropZone').addEventListener('click', () => { if (isOwnerMode && ed) document.getElementById('lambFileInput').click(); });
   coverEl.querySelectorAll('[data-cover-field]').forEach(inp => inp.addEventListener('input', e => {
     userPlan.cover[e.target.dataset.coverField] = e.target.value; scheduleSave();
@@ -686,6 +735,53 @@ function renderCoverAndBack() {
   const backEl = document.getElementById('backStageContent');
   backEl.innerHTML = `<div style="height:1px;"></div><div class="back-center-minimal"><p class="back-year-only" id="backYearDisplay">${escapeHtml(c.year||'2027')}</p><p class="back-name-only" id="backNameDisplay">${escapeHtml(c.ownerName||'')}</p></div><div class="back-nav-row"><button class="open-folio-btn" data-screen-jump="book">← MY BOOK</button><button class="open-folio-btn" data-screen-jump="cover">COVER</button></div>`;
   backEl.querySelectorAll('[data-screen-jump]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.screenJump)));
+}
+
+function renderIndexPage() {
+  const root = document.getElementById('indexDynamicRoot');
+  if (!root) return;
+  const plan = getActivePlan();
+  const activeMonth = plan.months.find(m => m.id === plan.activeMonthId) || plan.months[0];
+  const monthLabel = activeMonth ? activeMonth.title : '2027年 1月';
+  const items = [
+    { num: '01. THE DECK', desc: '今年のテーマと、かなえたい6つのこと', screen: 'year', sub: 'deck' },
+    { num: '02. THE ART OF BECOMING', desc: '今年本気で叶えたい目標（習慣と行動）', screen: 'year', sub: 'becoming' },
+    { num: '03. THE ART OF LIVING', desc: '今年やってみたいこと・楽しみのリスト', screen: 'year', sub: 'living' },
+    { num: '04. THE MONTHS (MY PATH)', desc: `月ごとの計画・今月の取り組み（現在：${monthLabel}）`, screen: 'path' },
+    { num: '05. EPILOGUE', desc: '一年の総まとめ・叶えた記録', screen: 'book', sub: 'epilogue' },
+    { num: '06. THE ARCHIVE', desc: '写真と言葉で残す思い出の記録', screen: 'book', sub: 'archive' }
+  ];
+  const prologueText = (plan.year.prologue || '').trim();
+  root.innerHTML = `
+    <header class="editorial-lead">
+      <h2 class="chapter-title-main">Index — 目次</h2>
+      <p class="chapter-sub-jp" style="margin-bottom:0;">開きたいページを選ぶと、すぐに移動できます</p>
+    </header>
+    <div class="index-toc-list">
+      ${items.map(it => `
+        <button type="button" class="index-toc-item" data-toc-screen="${it.screen}" ${it.sub ? `data-toc-sub="${it.sub}"` : ''}>
+          <div>
+            <span class="index-toc-num">${escapeHtml(it.num)}</span>
+            <span class="index-toc-sub">${escapeHtml(it.desc)}</span>
+          </div>
+          <span class="index-toc-arrow">→</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="index-divider-note">
+      <strong style="letter-spacing:0.1em;font-size:0.72rem;">PROLOGUE</strong><br>
+      ${prologueText ? escapeHtml(prologueText) : '<span class="empty-hint">「01. THE DECK」や「ガイド」から今年のテーマを書き込めます。</span>'}
+    </div>
+  `;
+  root.querySelectorAll('[data-toc-screen]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sc = btn.dataset.tocScreen;
+      const sub = btn.dataset.tocSub;
+      if (sc === 'year' && sub) switchYearSub(sub);
+      if (sc === 'book' && sub) switchBookSub(sub);
+      showScreen(sc);
+    });
+  });
 }
 
 function renderYearPage() {
@@ -737,7 +833,7 @@ function renderYearPage() {
     livEl.querySelectorAll('[data-del-living]').forEach(b => b.addEventListener('click', () => { userPlan.year.livingItems.splice(+b.dataset.delLiving, 1); scheduleSave(); renderYearPage(); }));
     document.getElementById('addLivingBtn').addEventListener('click', () => { userPlan.year.livingItems.push({ id: uid('l'), text:'', done:false }); scheduleSave(); renderYearPage(); });
   }
-  setTimeout(autoGrowAll, 10);
+  setTimeout(() => { autoGrowAll(); applyBookZoom(); }, 10);
 }
 
 function renderPathPage() {
@@ -757,15 +853,15 @@ function renderPathPage() {
   const root = document.getElementById('pathDynamicRoot');
   root.innerHTML = `<header class="editorial-lead"><h2 class="chapter-title-main">04. The Months</h2><div class="month-switch-row">${ed?`<input class="book-input month-current" id="monthTitleInput" value="${escapeHtml(am.title)}" style="width:170px;">`:`<h3 class="month-current">${escapeHtml(am.title)}</h3>`}<div class="month-ghost-links">${tabs}${ed?'<button class="month-tab-btn" id="addMonthBtn" style="color:var(--foil);">＋ 月を追加</button>':''}</div></div><div class="motto-block"><div class="motto-label">今月のテーマ</div>${ed?`<textarea class="book-textarea motto-sentence" id="monthThemeInput" rows="1">${escapeHtml(am.theme)}</textarea>`:`<p class="motto-sentence">${am.theme?escapeHtml(am.theme):'<span class="empty-hint">今月のテーマ</span>'}</p>`}</div></header><div class="path-group"><h3 class="path-group-title">THE ART OF BECOMING</h3><p class="path-group-sub">目標に向けて、今月やること・続けている習慣</p>${bt||'<p class="empty-hint" style="font-size:0.84rem;">まだタスクがありません</p>'}${ed?'<button class="add-line-btn" id="addBtBtn">＋ アクションを追加</button>':''}</div><div class="path-group"><h3 class="path-group-title">THE ART OF LIVING</h3><p class="path-group-sub">今月やってみたいこと・小さな楽しみ</p>${lt||'<p class="empty-hint" style="font-size:0.84rem;">まだ楽しみリストがありません</p>'}${ed?'<button class="add-line-btn" id="addLtBtn">＋ 楽しみを追加</button>':''}</div><div style="margin-top:22px;"><h3 class="aside-title-jp">今月の振り返りメモ</h3>${ed?`<textarea class="book-textarea" id="monthMemoInput" rows="2" style="font-size:0.84rem;">${escapeHtml(am.memo)}</textarea>`:`<p style="font-size:0.84rem;margin:0;color:var(--ink-soft);">${am.memo?escapeHtml(am.memo):'<span class="empty-hint">月末に気づきを書き残せます</span>'}</p>`}</div>${renderStickerLayerHtml(pageKey)}`;
   bindStickerInteractions(root);
-  root.querySelectorAll('[data-switch-month]').forEach(b => b.addEventListener('click', () => { plan.activeMonthId = b.dataset.switchMonth; selectedStickerId = null; if (!isSampleMode) scheduleSave(); renderPathPage(); }));
+  root.querySelectorAll('[data-switch-month]').forEach(b => b.addEventListener('click', () => { plan.activeMonthId = b.dataset.switchMonth; selectedStickerId = null; if (!isSampleMode) scheduleSave(); renderPathPage(); renderIndexPage(); }));
   root.querySelectorAll('[data-toggle-bt]').forEach(b => b.addEventListener('click', () => { if (isSampleMode) return; am.becomingTasks[+b.dataset.toggleBt].done = !am.becomingTasks[+b.dataset.toggleBt].done; scheduleSave(); renderPathPage(); }));
   root.querySelectorAll('[data-toggle-lt]').forEach(b => b.addEventListener('click', () => { if (isSampleMode) return; am.livingTasks[+b.dataset.toggleLt].done = !am.livingTasks[+b.dataset.toggleLt].done; scheduleSave(); renderPathPage(); }));
   if (ed) {
     document.getElementById('monthTitleInput').addEventListener('input', e => { am.title = e.target.value; const m = e.target.value.match(/(\d+\s*月)/); if (m) am.label = m[1].replace(/\s+/g,''); document.getElementById('pathFooterLabel').textContent = am.title; scheduleSave(); });
     document.getElementById('monthThemeInput').addEventListener('input', e => { am.theme = e.target.value; autoGrowTextarea(e.target); scheduleSave(); });
     document.getElementById('monthMemoInput').addEventListener('input', e => { am.memo = e.target.value; autoGrowTextarea(e.target); scheduleSave(); });
-    document.getElementById('addMonthBtn').addEventListener('click', () => { const n = (userPlan.months.length%12)+1; const nm = { id: uid('m'), label:`${n}月`, title:`${userPlan.cover.year||'2027'}年 ${n}月`, theme:'', becomingTasks:[{id:uid('bt'),text:'',category:'',type:'習慣',done:false}], livingTasks:[{id:uid('lt'),text:'',done:false}], memo:'' }; userPlan.months.push(nm); userPlan.activeMonthId = nm.id; scheduleSave(); renderPathPage(); });
-    root.querySelectorAll('[data-del-month]').forEach(b => b.addEventListener('click', () => { if (userPlan.months.length<=1) return; userPlan.months = userPlan.months.filter(m => m.id !== b.dataset.delMonth); userPlan.activeMonthId = userPlan.months[0].id; scheduleSave(); renderPathPage(); }));
+    document.getElementById('addMonthBtn').addEventListener('click', () => { const n = (userPlan.months.length%12)+1; const nm = { id: uid('m'), label:`${n}月`, title:`${userPlan.cover.year||'2027'}年 ${n}月`, theme:'', becomingTasks:[{id:uid('bt'),text:'',category:'',type:'習慣',done:false}], livingTasks:[{id:uid('lt'),text:'',done:false}], memo:'' }; userPlan.months.push(nm); userPlan.activeMonthId = nm.id; scheduleSave(); renderPathPage(); renderIndexPage(); });
+    root.querySelectorAll('[data-del-month]').forEach(b => b.addEventListener('click', () => { if (userPlan.months.length<=1) return; userPlan.months = userPlan.months.filter(m => m.id !== b.dataset.delMonth); userPlan.activeMonthId = userPlan.months[0].id; scheduleSave(); renderPathPage(); renderIndexPage(); }));
     root.querySelectorAll('[data-bt-field]').forEach(el => el.addEventListener('input', e => { const [i,f] = e.target.dataset.btField.split(':'); am.becomingTasks[+i][f] = e.target.value; scheduleSave(); }));
     root.querySelectorAll('[data-del-bt]').forEach(b => b.addEventListener('click', () => { am.becomingTasks.splice(+b.dataset.delBt, 1); scheduleSave(); renderPathPage(); }));
     document.getElementById('addBtBtn').addEventListener('click', () => { am.becomingTasks.push({ id: uid('bt'), text:'', category:'', type:'習慣', done:false }); scheduleSave(); renderPathPage(); });
@@ -773,7 +869,7 @@ function renderPathPage() {
     root.querySelectorAll('[data-del-lt]').forEach(b => b.addEventListener('click', () => { am.livingTasks.splice(+b.dataset.delLt, 1); scheduleSave(); renderPathPage(); }));
     document.getElementById('addLtBtn').addEventListener('click', () => { am.livingTasks.push({ id: uid('lt'), text:'', done:false }); scheduleSave(); renderPathPage(); });
   }
-  setTimeout(autoGrowAll, 10);
+  setTimeout(() => { autoGrowAll(); applyBookZoom(); }, 10);
 }
 
 function renderBookPage() {
@@ -803,10 +899,19 @@ function renderBookPage() {
     arch.querySelectorAll('[data-del-arch]').forEach(b => b.addEventListener('click', () => { userPlan.book.archive.splice(+b.dataset.delArch, 1); scheduleSave(); renderBookPage(); }));
     document.getElementById('addArchBtn').addEventListener('click', () => { userPlan.book.archive.push({ id: uid('a'), photo:'', date:(userPlan.cover.year||'2027')+'.01', kind:'訪れた場所', title:'', body:'' }); scheduleSave(); renderBookPage(); });
   }
-  setTimeout(autoGrowAll, 10);
+  setTimeout(() => { autoGrowAll(); applyBookZoom(); }, 10);
 }
 
-function renderEverything() { updateModeUI(); renderCoverAndBack(); renderThemeAndFooters(); renderYearPage(); renderPathPage(); renderBookPage(); setTimeout(autoGrowAll, 30); }
+function renderEverything() {
+  updateModeUI();
+  renderCoverAndBack();
+  renderIndexPage();
+  renderThemeAndFooters();
+  renderYearPage();
+  renderPathPage();
+  renderBookPage();
+  setTimeout(() => { autoGrowAll(); applyBookZoom(); }, 30);
+}
 
 function openGuide() { if (isSampleMode) isSampleMode = false; isEditMode = true; guideStep = 1; document.getElementById('guideModal').classList.add('open'); renderGuide(); renderEverything(); }
 function closeGuide() { document.getElementById('guideModal').classList.remove('open'); renderEverything(); }
@@ -819,8 +924,8 @@ function renderGuide() {
   const body = document.getElementById('guideBody'), p = userPlan;
   if (guideStep === 1) {
     body.innerHTML = `<p class="guide-kicker">STEP 1 · COVER & PROLOGUE</p><h3 class="guide-title">名前と今年のテーマを決めよう</h3><div class="guide-field"><label class="guide-label">あなたのお名前</label><input class="book-input" id="gOwnerName" value="${escapeHtml(p.cover.ownerName)}"></div><div class="guide-field"><label class="guide-label">2027年のテーマ</label><textarea class="book-textarea" id="gPrologue" rows="2">${escapeHtml(p.year.prologue)}</textarea></div>`;
-    document.getElementById('gOwnerName').addEventListener('input', e => { p.cover.ownerName = e.target.value; scheduleSave(); renderCoverAndBack(); renderAllArtworkWithTheme(); });
-    document.getElementById('gPrologue').addEventListener('input', e => { p.year.prologue = e.target.value; autoGrowTextarea(e.target); scheduleSave(); renderYearPage(); });
+    document.getElementById('gOwnerName').addEventListener('input', e => { p.cover.ownerName = e.target.value; scheduleSave(); renderCoverAndBack(); renderIndexPage(); renderAllArtworkWithTheme(); });
+    document.getElementById('gPrologue').addEventListener('input', e => { p.year.prologue = e.target.value; autoGrowTextarea(e.target); scheduleSave(); renderYearPage(); renderIndexPage(); });
   } else if (guideStep === 2) {
     body.innerHTML = `<p class="guide-kicker">STEP 2 · 01. THE DECK</p><h3 class="guide-title">6つの領域にひとこと書こう</h3>${p.year.categories.map((c,i)=>`<div class="guide-field"><label class="guide-label">${escapeHtml(c.en)}（${escapeHtml(c.jp)}）</label><textarea class="book-textarea" data-gcat="${i}" rows="2" placeholder="${escapeHtml(CATEGORY_PLACEHOLDERS[c.id]||'')}">${escapeHtml(c.body)}</textarea></div>`).join('')}`;
     body.querySelectorAll('[data-gcat]').forEach(ta => ta.addEventListener('input', e => { p.year.categories[+e.target.dataset.gcat].body = e.target.value; autoGrowTextarea(e.target); scheduleSave(); renderYearPage(); }));
@@ -857,13 +962,12 @@ function triggerArchiveCurtains() {
 }
 
 const ANTIQUE_CURTAIN_RGB = {
-  sage:     { dark: [30, 38, 27], mid: [72, 86, 62],  hi: [138, 148, 122] },
-  plum:     { dark: [42, 16, 26], mid: [96, 52, 68],  hi: [158, 148, 168] },
-  primrose: { dark: [34, 34, 54], mid: [76, 76, 108], hi: [176, 164, 120] }
+  icecrimson: { dark: [68, 2, 9],  mid: [120, 2, 14], hi: [195, 118, 126] },
+  sage:       { dark: [30, 38, 27], mid: [72, 86, 62],  hi: [138, 148, 122] }
 };
 
 function applyArchiveCurtains(dataUrl) {
-  const pal = ANTIQUE_CURTAIN_RGB[getActivePlan().theme || 'sage'] || ANTIQUE_CURTAIN_RGB.sage;
+  const pal = ANTIQUE_CURTAIN_RGB[getActivePlan().theme || 'icecrimson'] || ANTIQUE_CURTAIN_RGB.icecrimson;
   const cLeft = document.getElementById('curtainLeft'), cRight = document.getElementById('curtainRight');
   const valance = document.getElementById('theaterValance');
   const candidates = dataUrl && dataUrl.startsWith('data:')
@@ -883,7 +987,6 @@ function applyArchiveCurtains(dataUrl) {
       let hd=0; while(hd<q.length){const p=q[hd++];d[p*4+3]=0;const x=p%w,y=(p-x)/w;push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1);}
     }
 
-    // Muted antique duotone grading (soft matte cloth folds, no shiny digital contrast)
     let mnL=255, mxL=0;
     for (let i=0;i<d.length;i+=4){ if(d[i+3]<24) continue; const l=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]; if(l<mnL)mnL=l; if(l>mxL)mxL=l; }
     const rg = Math.max(30, mxL - mnL);
@@ -909,7 +1012,7 @@ function applyArchiveCurtains(dataUrl) {
 
 function applyFloralCover(dataUrl) {
   const c = getActivePlan().cover;
-  const theme = getActivePlan().theme || 'sage';
+  const theme = getActivePlan().theme || 'icecrimson';
   const fw = document.getElementById('coverFloralWrap'), fi = document.getElementById('coverFloralImg'), fb = document.getElementById('coverCleanBorder');
   const bw = document.getElementById('backFloralWrap'), bi = document.getElementById('backFloralImg'), bb = document.getElementById('backCleanBorder');
 
@@ -932,7 +1035,6 @@ function applyFloralCover(dataUrl) {
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
       const ctx = cv.getContext('2d', { willReadFrequently: true });
 
-      // 左側の剥がれを、右側の綺麗な同じ模様を反転コピーして自然に修復！
       const rw = Math.ceil(sw / 2) - ex;
       const rightStartX = Math.max(0, sw - ex - rw);
       ctx.drawImage(img, rightStartX, sy, rw, h, w - rw, 0, rw, h);
@@ -942,15 +1044,45 @@ function applyFloralCover(dataUrl) {
       ctx.drawImage(img, rightStartX, sy, rw, h, w - rw, 0, rw, h);
       ctx.restore();
 
-      // 外側の余計な白い縁を軽く透過
       const id = ctx.getImageData(0, 0, w, h), d = id.data;
-      // テーマごとに「外側枠＝落ち着いた色」にリカラー（Sageは優しいセージグリーン）
+
+      // Step 1: Cut out the center oval BEFORE recoloring so boundary edges stay smooth without jagged dark artifacts
+      const cx = Math.floor(w * 0.5), cy = Math.floor(h * 0.46);
+      const si = (cy * w + cx) * 4;
+      const cr = d[si], cg = d[si + 1], cb = d[si + 2];
+      const visited = new Uint8Array(w * h);
+      const q = [];
+      const inBounds = (x, y) => {
+        const dx = (x - w * 0.5) / (w * 0.44);
+        const dy = (y - h * 0.50) / (h * 0.49);
+        return (dx * dx + dy * dy) <= 1.0;
+      };
+      const ds = (i) => Math.hypot(d[i] - cr, d[i + 1] - cg, d[i + 2] - cb);
+      const push = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h || !inBounds(x, y)) return;
+        const p = y * w + x; if (visited[p]) return;
+        const dd = ds(p * 4);
+        if (dd < 46) { visited[p] = 1; q.push(p); }
+        else if (dd < 72) { visited[p] = 2; d[p * 4 + 3] = Math.round(d[p * 4 + 3] * ((dd - 46) / 26)); }
+      };
+      push(cx, cy);
+      let hd = 0;
+      let ovalTop = h, ovalBot = 0;
+      while (hd < q.length) {
+        const p = q[hd++];
+        d[p * 4 + 3] = 0;
+        const x = p % w, y = (p - x) / w;
+        if (y < ovalTop) ovalTop = y;
+        if (y > ovalBot) ovalBot = y;
+        push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+      }
+
+      // Step 2: Recolor only the remaining frame pixels with the exact Sage contrast curve in Ice Blue (#CFE8FF tone)
       if (c.colorizeFrame !== false) {
         const framePal = {
-          sage:     { dark: [118, 138, 108], mid: [172, 188, 158], hi: [232, 236, 224] },
-          plum:     { dark: [122, 76, 98],   mid: [178, 166, 194], hi: [228, 232, 246] },
-          primrose: { dark: [104, 108, 156], mid: [178, 178, 206], hi: [242, 238, 222] }
-        }[theme] || { dark: [118, 138, 108], mid: [172, 188, 158], hi: [232, 236, 224] };
+          icecrimson: { dark: [118, 158, 202], mid: [172, 208, 244], hi: [232, 244, 255] },
+          sage:       { dark: [118, 138, 108], mid: [172, 188, 158], hi: [232, 236, 224] }
+        }[theme] || { dark: [118, 158, 202], mid: [172, 208, 244], hi: [232, 244, 255] };
 
         let mnL = 255, mxL = 0;
         for (let i = 0; i < d.length; i += 4) {
@@ -968,40 +1100,8 @@ function applyFloralCover(dataUrl) {
         }
       }
 
-     // 真ん中の塗りつぶし楕円を端の緑まで綺麗にくり抜く（範囲を拡大）
-      const cx = Math.floor(w * 0.5), cy = Math.floor(h * 0.46);
-      const si = (cy * w + cx) * 4;
-      const cr = d[si], cg = d[si + 1], cb = d[si + 2];
-      const visited = new Uint8Array(w * h);
-      const q = [];
-      const inBounds = (x, y) => {
-        const dx = (x - w * 0.5) / (w * 0.44);
-        const dy = (y - h * 0.50) / (h * 0.49);
-        return (dx * dx + dy * dy) <= 1.0;
-      };
-      const ds = (i) => Math.hypot(d[i] - cr, d[i + 1] - cg, d[i + 2] - cb);
-      const push = (x, y) => {
-        if (x < 0 || x >= w || y < 0 || y >= h || !inBounds(x, y)) return;
-        const p = y * w + x; if (visited[p]) return;
-        const dd = ds(p * 4);
-        if (dd < 46) { visited[p] = 1; q.push(p); }
-        else if (dd < 68) { visited[p] = 2; d[p * 4 + 3] = Math.round(d[p * 4 + 3] * ((dd - 46) / 22)); }
-      };
-      push(cx, cy);
-      let hd = 0;
-      let ovalTop = h, ovalBot = 0;
-      while (hd < q.length) {
-        const p = q[hd++];
-        d[p * 4 + 3] = 0;
-        const x = p % w, y = (p - x) / w;
-        if (y < ovalTop) ovalTop = y;
-        if (y > ovalBot) ovalBot = y;
-        push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
-      }
-
       ctx.putImageData(id, 0, 0);
 
-      // 楕円の実際の中心を測って、表紙の上下対称の位置に自動で揃える
       let finalCv = cv;
       if (ovalBot > ovalTop) {
         const ovalMid = (ovalTop + ovalBot) / 2;
@@ -1010,12 +1110,8 @@ function applyFloralCover(dataUrl) {
         if (Math.abs(shiftY) > 2) {
           const out = document.createElement('canvas'); out.width = w; out.height = h;
           const octx = out.getContext('2d');
-          if (shiftY > 0) {
-            // 上にできる隙間を上端のストライプ模様で自然に伸ばして埋める
-            octx.drawImage(cv, 0, 0, w, 4, 0, 0, w, shiftY + 4);
-          } else {
-            octx.drawImage(cv, 0, h - 4, w, 4, 0, h + shiftY - 4, w, -shiftY + 4);
-          }
+          if (shiftY > 0) octx.drawImage(cv, 0, 0, w, 4, 0, 0, w, shiftY + 4);
+          else octx.drawImage(cv, 0, h - 4, w, 4, 0, h + shiftY - 4, w, -shiftY + 4);
           octx.drawImage(cv, 0, shiftY);
           finalCv = out;
         }
@@ -1065,7 +1161,7 @@ function applyWallpaperMask() {
   document.querySelectorAll('.wallpaper-pattern-layer').forEach(el => { el.style.webkitMaskImage=`url("${m}")`; el.style.maskImage=`url("${m}")`; });
 }
 function renderAllArtworkWithTheme() {
-  const hex = getComputedStyle(document.body).getPropertyValue('--lamb-hex').trim() || '#273623';
+  const hex = getComputedStyle(document.body).getPropertyValue('--lamb-hex').trim() || '#78020E';
   const li = document.getElementById('lambPreviewImg');
   if (rawLambMask && li) tintMaskToElement(rawLambMask, hex, li, () => { li.style.display='block'; });
   if (customFloralUrl) applyFloralCover(customFloralUrl);
@@ -1087,11 +1183,6 @@ document.addEventListener('pointerdown', e => {
 });
 
 document.getElementById('onboardNameInput').addEventListener('input', e => { document.getElementById('onboardPreviewName').textContent = e.target.value || 'Your Name'; });
-document.querySelectorAll('[data-onboard-theme]').forEach(btn => btn.addEventListener('click', () => {
-  userPlan.theme = btn.dataset.onboardTheme; document.body.setAttribute('data-theme', btn.dataset.onboardTheme);
-  document.querySelectorAll('[data-onboard-theme]').forEach(b => b.classList.toggle('active', b === btn));
-  renderAllArtworkWithTheme();
-}));
 document.getElementById('onboardStartBtn').addEventListener('click', () => {
   userPlan.cover.ownerName = document.getElementById('onboardNameInput').value.trim() || 'Your Name';
   userPlan.onboardingDone = true; showOnboardingIfNeeded(); scheduleSave(); renderEverything(); showScreen('cover', true);
@@ -1100,20 +1191,13 @@ document.getElementById('onboardLoginBtn').addEventListener('click', () => openA
 
 document.querySelectorAll('.study-tab').forEach(t => t.addEventListener('click', () => showScreen(t.dataset.screen)));
 document.querySelectorAll('[data-screen-jump]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.screenJump)));
-document.querySelectorAll('[data-year-sub]').forEach(b => b.addEventListener('click', () => {
-  currentYearSub = b.dataset.yearSub; selectedStickerId = null;
-  document.querySelectorAll('[data-year-sub]').forEach(x => x.classList.toggle('active', x === b));
-  ['deck','becoming','living'].forEach(id => document.getElementById('year-'+id).classList.toggle('active', id === currentYearSub));
-  setTimeout(autoGrowAll, 15);
-}));
-document.querySelectorAll('[data-book-sub]').forEach(b => b.addEventListener('click', () => {
-  currentBookSub = b.dataset.bookSub; selectedStickerId = null;
-  document.querySelectorAll('[data-book-sub]').forEach(x => x.classList.toggle('active', x === b));
-  ['epilogue','archive'].forEach(id => document.getElementById('book-'+id).classList.toggle('active', id === currentBookSub));
-  document.getElementById('replayCurtainBtn').style.display = currentBookSub === 'archive' ? 'inline-block' : 'none';
-  if (currentBookSub === 'archive') triggerArchiveCurtains();
-  setTimeout(autoGrowAll, 15);
-}));
+document.querySelectorAll('[data-year-sub]').forEach(b => b.addEventListener('click', () => switchYearSub(b.dataset.yearSub)));
+document.querySelectorAll('[data-book-sub]').forEach(b => b.addEventListener('click', () => switchBookSub(b.dataset.bookSub)));
+
+document.getElementById('zoomFitBtn').addEventListener('click', () => { zoomMode = 'fit'; applyBookZoom(); });
+document.getElementById('zoomOutBtn').addEventListener('click', () => { zoomMode = 'manual'; manualZoom = Math.max(0.54, +(currentAppliedZoom - 0.1).toFixed(2)); applyBookZoom(); });
+document.getElementById('zoomInBtn').addEventListener('click', () => { zoomMode = 'manual'; manualZoom = Math.min(1.15, +(currentAppliedZoom + 0.1).toFixed(2)); applyBookZoom(); });
+
 document.getElementById('replayCurtainBtn').addEventListener('click', triggerArchiveCurtains);
 document.getElementById('editModeBtn').addEventListener('click', () => toggleEditMode());
 document.getElementById('sampleToggleBtn').addEventListener('click', () => toggleSampleMode());
@@ -1128,7 +1212,7 @@ document.getElementById('stickerToggleBtn').addEventListener('click', () => {
   const dr = document.getElementById('stickerDrawer'), open = !dr.classList.contains('open');
   dr.classList.toggle('open', open); document.getElementById('stickerToggleBtn').classList.toggle('is-active', open);
   if (open && !isEditMode) { isEditMode = true; renderEverything(); }
-  if (open && (currentScreen==='cover'||currentScreen==='back')) showScreen('year');
+  if (open && (currentScreen==='cover'||currentScreen==='index'||currentScreen==='back')) showScreen('year');
 });
 document.getElementById('closeStickerDrawerBtn').addEventListener('click', () => {
   document.getElementById('stickerDrawer').classList.remove('open');
@@ -1220,13 +1304,33 @@ async function initApp() {
   if (!customWallpaperMask) extractInkMaskFromSrc(DEFAULT_ART.wallpaper, m => { if (m) { customWallpaperMask = m; applyWallpaperMask(); } });
   renderEverything();
   showOnboardingIfNeeded();
+
+  const vp = document.getElementById('bookViewport');
+  if (vp && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => applyBookZoom()).observe(vp);
+  }
+
   if (supabase) {
-    const DEFAULT_ART = {
-  frame: imgUrl('frame.png'),
-  lamb: imgUrl('lumb.png'),
-  curtain: imgUrl('cartan.png'),
-  wallpaper: imgUrl('wall paper.png')
-};
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      currentUser = session.user;
+      lastLoadedUserId = session.user.id;
+      await loadCloudPlanForUser(session.user);
+    }
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      const nextUser = session?.user || null;
+      const changed = (nextUser?.id || null) !== lastLoadedUserId;
+      currentUser = nextUser;
+      if (nextUser && changed) {
+        lastLoadedUserId = nextUser.id;
+        await loadCloudPlanForUser(nextUser);
+      } else if (!nextUser) {
+        lastLoadedUserId = null;
+        renderEverything();
+      } else {
+        updateModeUI();
+      }
+    });
   }
 }
 
