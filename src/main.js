@@ -446,7 +446,7 @@ function renderAuthBar() {
     slot.innerHTML = `<span class="auth-email-badge">${escapeHtml(currentUser.email || '')}</span><button class="tool-btn" id="logoutBtn">ログアウト</button>`;
     document.getElementById('logoutBtn').addEventListener('click', async () => { await supabase.auth.signOut(); });
   } else {
-  slot.innerHTML = '<button type="button" class="ui-btn" id="openAuthBtn">ログイン / 新規登録</button>';
+  slot.innerHTML = '<button type="button" class="ui-btn" id="openAuthBtn"><svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg><span>ログイン / 新規登録</span></button>';
     document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal('login'));
   }
 }
