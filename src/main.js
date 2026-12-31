@@ -962,7 +962,7 @@ function triggerArchiveCurtains() {
 }
 
 const ANTIQUE_CURTAIN_RGB = {
-  icecrimson: { dark: [68, 2, 9],  mid: [120, 2, 14], hi: [195, 118, 126] },
+ icecrimson: { dark: [63, 16, 34], mid: [110, 32, 62], hi: [169, 115, 135] },
   sage:       { dark: [30, 38, 27], mid: [72, 86, 62],  hi: [138, 148, 122] }
 };
 
@@ -1080,7 +1080,7 @@ function applyFloralCover(dataUrl) {
       // Step 2: Recolor only the remaining frame pixels with the exact Sage contrast curve in Ice Blue (#CFE8FF tone)
       if (c.colorizeFrame !== false) {
         const framePal = {
-          icecrimson: { dark: [82, 128, 178], mid: [142, 186, 232], hi: [212, 232, 252] },
+          icecrimson: { dark: [104, 126, 152], mid: [162, 184, 208], hi: [222, 232, 242] },
           sage:       { dark: [118, 138, 108], mid: [172, 188, 158], hi: [232, 236, 224] }
         }[theme] || { dark: [118, 158, 202], mid: [172, 208, 244], hi: [232, 244, 255] };
 
