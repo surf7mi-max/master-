@@ -962,7 +962,7 @@ function triggerArchiveCurtains() {
 }
 
 const ANTIQUE_CURTAIN_RGB = {
- icecrimson: { dark: [63, 16, 34], mid: [110, 32, 62], hi: [169, 115, 135] },
+  icecrimson: { dark: [63, 16, 34], mid: [110, 32, 62], hi: [169, 115, 135] },
   sage:       { dark: [30, 38, 27], mid: [72, 86, 62],  hi: [138, 148, 122] }
 };
 
@@ -1077,12 +1077,12 @@ function applyFloralCover(dataUrl) {
         push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
       }
 
-      // Step 2: Recolor only the remaining frame pixels with the exact Sage contrast curve in Ice Blue (#CFE8FF tone)
+      // Step 2: Recolor only the remaining frame pixels in muted antique dusty blue
       if (c.colorizeFrame !== false) {
         const framePal = {
           icecrimson: { dark: [104, 126, 152], mid: [162, 184, 208], hi: [222, 232, 242] },
           sage:       { dark: [118, 138, 108], mid: [172, 188, 158], hi: [232, 236, 224] }
-        }[theme] || { dark: [118, 158, 202], mid: [172, 208, 244], hi: [232, 244, 255] };
+        }[theme] || { dark: [104, 126, 152], mid: [162, 184, 208], hi: [222, 232, 242] };
 
         let mnL = 255, mxL = 0;
         for (let i = 0; i < d.length; i += 4) {
@@ -1161,7 +1161,7 @@ function applyWallpaperMask() {
   document.querySelectorAll('.wallpaper-pattern-layer').forEach(el => { el.style.webkitMaskImage=`url("${m}")`; el.style.maskImage=`url("${m}")`; });
 }
 function renderAllArtworkWithTheme() {
-  const hex = getComputedStyle(document.body).getPropertyValue('--lamb-hex').trim() || '#78020E';
+  const hex = getComputedStyle(document.body).getPropertyValue('--lamb-hex').trim() || '#5a1831';
   const li = document.getElementById('lambPreviewImg');
   if (rawLambMask && li) tintMaskToElement(rawLambMask, hex, li, () => { li.style.display='block'; });
   if (customFloralUrl) applyFloralCover(customFloralUrl);
