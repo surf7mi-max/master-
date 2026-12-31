@@ -503,6 +503,9 @@ function showScreen(name, instant = false) {
   document.querySelectorAll('.study-tab').forEach(t => t.classList.toggle('active', t.dataset.screen === name));
 
   const onArrived = () => {
+    const prevBtn = document.getElementById('turnPagePrev'), nextBtn = document.getElementById('turnPageNext');
+    if (prevBtn) prevBtn.hidden = name === 'cover';
+    if (nextBtn) nextBtn.hidden = name === 'back';
     if (name === 'book' && currentBookSub === 'archive') triggerArchiveCurtains();
     setTimeout(() => { autoGrowAll(); applyBookZoom(); }, 40);
     if (name === 'cover' || name === 'index' || name === 'back') {
@@ -1196,6 +1199,32 @@ document.getElementById('onboardStartBtn').addEventListener('click', () => {
 document.getElementById('onboardLoginBtn').addEventListener('click', () => openAuthModal('login'));
 
 document.querySelectorAll('.study-tab').forEach(t => t.addEventListener('click', () => showScreen(t.dataset.screen)));
+const turnPageBy = (delta) => {
+  const idx = SCREEN_ORDER.indexOf(currentScreen) + delta;
+  if (idx >= 0 && idx < SCREEN_ORDER.length) showScreen(SCREEN_ORDER[idx]);
+};
+document.getElementById('turnPagePrev')?.addEventListener('click', () => turnPageBy(-1));
+document.getElementById('turnPageNext')?.addEventListener('click', () => turnPageBy(1));
+
+// Touch swipe page-turn (safe: ignores text inputs & sticker dragging)
+(() => {
+  const area = document.getElementById('bookZoomOuter');
+  if (!area) return;
+  let sx = 0, sy = 0, tracking = false;
+  area.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { tracking = false; return; }
+    if (e.target.closest('input, textarea, select, button, .placed-sticker, .sticker-drawer-grid')) { tracking = false; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  area.addEventListener('touchend', e => {
+    if (!tracking || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      turnPageBy(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+})();
 document.querySelectorAll('[data-screen-jump]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.screenJump)));
 document.querySelectorAll('[data-year-sub]').forEach(b => b.addEventListener('click', () => switchYearSub(b.dataset.yearSub)));
 document.querySelectorAll('[data-book-sub]').forEach(b => b.addEventListener('click', () => switchBookSub(b.dataset.bookSub)));

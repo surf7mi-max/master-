@@ -230,59 +230,76 @@
       transform-origin: top center; transition: transform 0.22s ease;
     }
 
-    /* ========= SLOW, LUXURIOUS 3D BOOK PAGE-TURN ========= */
+  /* ========= REALISTIC 3D BOOK PAGE-TURN & EDGE CONTROLS ========= */
     .stage { display: none; justify-content: center; position: relative; transform-style: preserve-3d; backface-visibility: hidden; }
     .stage.active { display: flex; }
 
     .stage.is-leaving {
       display: flex !important; position: absolute; top: 0; left: 0; right: 0; z-index: 25;
       pointer-events: none; transform-origin: left center;
-      animation: pageSwingOutLeft 1.18s cubic-bezier(0.28, 0.04, 0.22, 1) forwards;
+      animation: pageSwingOutLeft 1.05s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
     }
     .stage.is-leaving-back {
       display: flex !important; position: absolute; top: 0; left: 0; right: 0; z-index: 15;
-      pointer-events: none; animation: pageStayBackFade 1.18s ease forwards;
+      pointer-events: none;
+      animation: pageStayBackFade 1.05s ease forwards;
     }
     .stage.is-entering {
       display: flex !important; position: relative; z-index: 18;
-      animation: pageRevealUnder 1.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: pageRevealUnder 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .stage.is-entering-back {
       display: flex !important; position: relative; z-index: 26;
       transform-origin: left center;
-      animation: pageSwingInFromLeft 1.18s cubic-bezier(0.22, 0.88, 0.26, 1) forwards;
+      animation: pageSwingInFromLeft 1.05s cubic-bezier(0.22, 0.85, 0.28, 1) forwards;
     }
     .stage.is-leaving::after,
     .stage.is-entering-back::after {
       content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 40;
-      background: linear-gradient(90deg, rgba(63,16,34,0.28) 0%, rgba(255,255,255,0.22) 22%, rgba(63,16,34,0.06) 55%, rgba(63,16,34,0.22) 100%);
-      animation: pageSheen 1.18s ease forwards;
+      background: linear-gradient(90deg, rgba(63,16,34,0.32) 0%, rgba(255,255,255,0.34) 24%, rgba(63,16,34,0.08) 58%, rgba(63,16,34,0.28) 100%);
+      animation: pageSheen 1.05s ease forwards;
     }
     @keyframes pageSwingOutLeft {
-      0%   { transform: rotateY(0deg) translateZ(0px); opacity: 1; filter: brightness(1); }
-      45%  { transform: rotateY(-36deg) translateZ(24px); opacity: 0.96; filter: brightness(0.92); }
-      82%  { transform: rotateY(-86deg) translateZ(12px); opacity: 0.38; filter: brightness(0.75); }
-      100% { transform: rotateY(-108deg) translateZ(0px); opacity: 0; filter: brightness(0.68); }
+      0%   { transform: rotateY(0deg) translateZ(0px) skewY(0deg); opacity: 1; filter: brightness(1); }
+      22%  { transform: rotateY(-16deg) translateZ(36px) skewY(-1.2deg); opacity: 1; filter: brightness(1.03); }
+      65%  { transform: rotateY(-78deg) translateZ(28px) skewY(-2deg); opacity: 0.72; filter: brightness(0.86); }
+      100% { transform: rotateY(-116deg) translateZ(0px) skewY(0deg); opacity: 0; filter: brightness(0.68); }
     }
     @keyframes pageRevealUnder {
-      0%   { transform: scale(0.985) translateX(8px); filter: brightness(0.84); opacity: 0.9; }
+      0%   { transform: scale(0.978) translateX(12px); filter: brightness(0.82); opacity: 0.88; }
       100% { transform: scale(1) translateX(0); filter: brightness(1); opacity: 1; }
     }
     @keyframes pageSwingInFromLeft {
-      0%   { transform: rotateY(-106deg) translateZ(12px); opacity: 0; filter: brightness(0.72); }
-      22%  { opacity: 0.88; }
+      0%   { transform: rotateY(-112deg) translateZ(16px); opacity: 0; filter: brightness(0.72); }
+      24%  { opacity: 0.92; filter: brightness(0.90); }
+      72%  { transform: rotateY(-12deg) translateZ(22px); opacity: 1; filter: brightness(1.02); }
       100% { transform: rotateY(0deg) translateZ(0px); opacity: 1; filter: brightness(1); }
     }
     @keyframes pageStayBackFade {
       0%   { transform: scale(1); filter: brightness(1); opacity: 1; }
-      100% { transform: scale(0.985); filter: brightness(0.84); opacity: 0; }
+      100% { transform: scale(0.98) translateX(10px); filter: brightness(0.82); opacity: 0; }
     }
-    @keyframes pageSheen { 0% { opacity: 0; } 42% { opacity: 0.9; } 100% { opacity: 0; } }
+    @keyframes pageSheen { 0% { opacity: 0; transform: translateX(15%); } 42% { opacity: 0.95; } 100% { opacity: 0; transform: translateX(-15%); } }
     @keyframes subPageFlip {
-      0%   { opacity: 0; transform: perspective(1400px) rotateY(14deg) translateX(18px); filter: brightness(0.92); }
+      0%   { opacity: 0; transform: perspective(1400px) rotateY(18deg) translateX(22px); filter: brightness(0.90); }
       100% { opacity: 1; transform: perspective(1400px) rotateY(0deg) translateX(0); filter: brightness(1); }
     }
     @keyframes settleIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Left & Right quick page-turn arrows beside the book */
+    .page-turn-edge {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 30;
+      width: 40px; height: 96px; border: none; background: transparent;
+      color: var(--ink-soft); cursor: pointer; display: flex; align-items: center; justify-content: center;
+      opacity: 0.45; transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+    }
+    .page-turn-edge svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .page-turn-edge:hover { opacity: 1; color: var(--foil); }
+    .page-turn-edge.is-prev { left: -6px; }
+    .page-turn-edge.is-next { right: -6px; }
+    .page-turn-edge.is-prev:hover { transform: translate(-3px, -50%); }
+    .page-turn-edge.is-next:hover { transform: translate(3px, -50%); }
+    .page-turn-edge[hidden] { display: none; }
 
     .book-input, .book-textarea, .book-select { width: 100%; font-family: inherit; font-size: inherit; font-weight: inherit; font-style: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; background: rgba(255,255,255,0.78); border: 1px dashed var(--rule); padding: 4px 7px; outline: none; transition: border-color 0.2s, background-color 0.2s; }
     .book-input:focus, .book-textarea:focus, .book-select:focus { border-color: var(--foil); border-style: solid; background: #fff; }
@@ -638,6 +655,7 @@
       .top-row-actions { gap: 6px; padding: 7px 0; }
       .mode-pill { font-size: 0.7rem; padding: 5px 9px; }
       .zoom-pill-group { display: none; }
+      .page-turn-edge { display: none; }
       .top-row-tabs { gap: 4px 10px; padding-top: 6px; }
       .study-tab { font-size: 0.7rem; letter-spacing: 0.06em; padding: 4px 4px; }
       .folio-book { padding: 8px; min-height: 680px; }
@@ -786,6 +804,12 @@
 
   <!-- BOOK VIEWPORT WITH ZOOM SUPPORT -->
   <div class="book-zoom-outer" id="bookZoomOuter">
+    <button type="button" class="page-turn-edge is-prev" id="turnPagePrev" title="前のページ" aria-label="前のページ" hidden>
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button type="button" class="page-turn-edge is-next" id="turnPageNext" title="次のページ" aria-label="次のページ">
+      <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
     <div class="book-viewport" id="bookViewport">
       <div class="stage active" id="screen-cover">
         <div class="unified-book-shell">
