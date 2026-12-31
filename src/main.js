@@ -305,7 +305,7 @@ function normalizePlan(p) {
   if (!p || typeof p !== 'object') return base;
   const merged = { ...base, ...p, cover: { ...base.cover, ...(p.cover || {}) } };
   if (!p.version || p.version < 5) { merged.cover = { ...merged.cover, ...DEFAULT_COVER_SETTINGS }; merged.version = 5; }
-  merged.theme = 'icecrimson';
+  if (!['icecrimson', 'sage', 'primrose'].includes(merged.theme)) merged.theme = 'icecrimson';
   merged.stickers = p.stickers && typeof p.stickers === 'object' ? p.stickers : {};
   if (typeof p.onboardingDone !== 'boolean') {
     const nm = (merged.cover.ownerName || '').trim();
@@ -411,6 +411,9 @@ function showOnboardingIfNeeded() {
   if (open) {
     document.getElementById('onboardNameInput').value = (name && name !== 'Your Name') ? name : '';
     document.getElementById('onboardPreviewName').textContent = (name && name !== 'Your Name') ? name : 'Your Name';
+    const activeTheme = userPlan.theme || 'icecrimson';
+    document.body.setAttribute('data-theme', activeTheme);
+    document.querySelectorAll('[data-onboard-theme]').forEach(b => b.classList.toggle('active', b.dataset.onboardTheme === activeTheme));
   }
 }
 
@@ -1192,6 +1195,13 @@ document.addEventListener('pointerdown', e => {
 });
 
 document.getElementById('onboardNameInput').addEventListener('input', e => { document.getElementById('onboardPreviewName').textContent = e.target.value || 'Your Name'; });
+document.querySelectorAll('[data-onboard-theme]').forEach(btn => btn.addEventListener('click', () => {
+  userPlan.theme = btn.dataset.onboardTheme;
+  ownerPreviewTheme = null;
+  document.body.setAttribute('data-theme', userPlan.theme);
+  document.querySelectorAll('[data-onboard-theme]').forEach(b => b.classList.toggle('active', b === btn));
+  renderAllArtworkWithTheme();
+}));
 document.getElementById('onboardStartBtn').addEventListener('click', () => {
   userPlan.cover.ownerName = document.getElementById('onboardNameInput').value.trim() || 'Your Name';
   userPlan.onboardingDone = true; showOnboardingIfNeeded(); scheduleSave(); renderEverything(); showScreen('cover', true);

@@ -634,6 +634,12 @@
     .onboarding-field-label { display: block; font-size: 0.68rem; letter-spacing: 0.18em; color: var(--ink-soft); margin-bottom: 6px; }
     .onboarding-line-input { width: 100%; max-width: 240px; margin: 0 auto 30px; display: block; background: transparent; border: none; border-bottom: 1px solid var(--outer-line); padding: 7px 4px 5px; text-align: center; font-family: 'Shippori Mincho',serif; font-size: 0.98rem; color: var(--ink); outline: none; }
     .onboarding-line-input::placeholder { color: var(--ink-soft); opacity: 0.45; }
+    .onboarding-swatches { display: flex; justify-content: center; gap: 28px; margin: 12px 0 10px; }
+    .onboarding-swatch { background: transparent; border: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 9px; font-family: 'Cormorant Garamond',serif; font-size: 0.82rem; letter-spacing: 0.08em; color: var(--ink-soft); transition: color 0.25s, transform 0.25s; }
+    .onboarding-swatch.active { color: var(--cover-ink); font-weight: 600; transform: translateY(-2px); }
+    .onboarding-swatch-dot { width: 32px; height: 32px; border-radius: 50% !important; transition: box-shadow 0.25s; }
+    .onboarding-swatch.active .onboarding-swatch-dot { box-shadow: 0 0 0 3.5px var(--desk-bg), 0 0 0 4.5px var(--outer-line); }
+    .onboarding-note { font-size: 0.66rem; color: var(--ink-soft); margin: 0 0 30px; opacity: 0.72; letter-spacing: 0.04em; }
     .onboarding-start-btn { display: inline-block; padding: 9px 38px; background: var(--outer-line); border: none; color: var(--paper); font-family: 'Metamorphous',serif; font-size: 0.76rem; letter-spacing: 0.24em; cursor: pointer; transition: opacity 0.25s, transform 0.25s; }
     .onboarding-start-btn:hover { opacity: 0.86; transform: translateY(-1px); }
     .onboarding-login-link { display: block; margin: 16px auto 0; background: transparent; border: none; color: var(--ink-soft); font-family: 'Shippori Mincho',serif; font-size: 0.7rem; letter-spacing: 0.04em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: 0.8; }
@@ -753,6 +759,22 @@
       </div>
       <label class="onboarding-field-label" for="onboardNameInput">NAME</label>
       <input class="onboarding-line-input" id="onboardNameInput" placeholder="お名前を入力" maxlength="28">
+      <span class="onboarding-field-label">COLOR</span>
+      <div class="onboarding-swatches">
+        <button type="button" class="onboarding-swatch active" data-onboard-theme="icecrimson">
+          <span class="onboarding-swatch-dot" style="background:linear-gradient(135deg,#b8cade 52%,#6e203e 52%);"></span>
+          <span>Plum</span>
+        </button>
+        <button type="button" class="onboarding-swatch" data-onboard-theme="sage">
+          <span class="onboarding-swatch-dot" style="background:linear-gradient(135deg,#7b8c63 52%,#ebd0d5 52%);"></span>
+          <span>Sage</span>
+        </button>
+        <button type="button" class="onboarding-swatch" data-onboard-theme="primrose">
+          <span class="onboarding-swatch-dot" style="background:linear-gradient(135deg,#f1e379 52%,#5054a8 52%);"></span>
+          <span>Primrose</span>
+        </button>
+      </div>
+      <p class="onboarding-note">カラーは決定後、変更できません</p>
       <button type="button" class="onboarding-start-btn" id="onboardStartBtn">OPEN</button>
       <button type="button" class="onboarding-login-link" id="onboardLoginBtn">すでにアカウントがある方はログイン</button>
     </div>
