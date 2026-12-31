@@ -976,7 +976,7 @@ function applyFloralCover(dataUrl) {
       if (c.colorizeFrame !== false) {
         const framePal = {
           sage:     { dark: [118, 138, 108], mid: [172, 188, 158], hi: [232, 236, 224] },
-          plum:     { dark: [92, 40, 59],    mid: [166, 194, 198], hi: [229, 242, 241] },
+          plum:     { dark: [120, 2, 14],   mid: [207, 232, 255], hi: [255, 250, 248] },
           primrose: { dark: [104, 108, 156], mid: [178, 178, 206], hi: [242, 238, 222] }
         }[theme] || { dark: [118, 138, 108], mid: [172, 188, 158], hi: [232, 236, 224] };
 
