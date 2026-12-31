@@ -1080,7 +1080,7 @@ function applyFloralCover(dataUrl) {
       // Step 2: Recolor only the remaining frame pixels with the exact Sage contrast curve in Ice Blue (#CFE8FF tone)
       if (c.colorizeFrame !== false) {
         const framePal = {
-          icecrimson: { dark: [118, 158, 202], mid: [172, 208, 244], hi: [232, 244, 255] },
+          icecrimson: { dark: [82, 128, 178], mid: [142, 186, 232], hi: [212, 232, 252] },
           sage:       { dark: [118, 138, 108], mid: [172, 188, 158], hi: [232, 236, 224] }
         }[theme] || { dark: [118, 158, 202], mid: [172, 208, 244], hi: [232, 244, 255] };
 
