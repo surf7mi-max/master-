@@ -445,12 +445,49 @@ const screens = {
   back: document.getElementById('screen-back')
 };
 
+function syncPlannerNavigation() {
+  document.querySelectorAll('.study-tab').forEach(tab => {
+    const active = tab.dataset.screen === currentScreen;
+    tab.classList.toggle('active', active);
+    if (active) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  });
+  const quickNav = document.getElementById('yearQuickNav');
+  if (quickNav) quickNav.hidden = currentScreen !== 'year';
+  document.querySelectorAll('[data-year-sub]').forEach(button => {
+    const active = button.dataset.yearSub === currentYearSub;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  const orders = {
+    year: ['path', 'year', 'book'],
+    path: ['year', 'path', 'book'],
+    book: ['year', 'book', 'path']
+  };
+  document.querySelectorAll('.main-menu-row').forEach(row => {
+    const activeScreen = ['year', 'path', 'book'].includes(currentScreen) ? currentScreen : 'year';
+    (orders[activeScreen] || orders.year).forEach(screen => {
+      const link = row.querySelector(`[data-screen-jump="${screen}"]`);
+      if (link) {
+        row.appendChild(link);
+        const active = screen === activeScreen;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+    });
+  });
+}
+
+syncPlannerNavigation();
+
 function showScreen(name, instant = false) {
   if (!screens[name] || (name === currentScreen && !instant) || isTurningPage) return;
   const prevEl = screens[currentScreen], nextEl = screens[name];
   const goingForward = SCREEN_ORDER.indexOf(name) >= SCREEN_ORDER.indexOf(currentScreen);
   selectedStickerId = null; currentScreen = name;
-  document.querySelectorAll('.study-tab').forEach(t => t.classList.toggle('active', t.dataset.screen === name));
+  syncPlannerNavigation();
 
   const onArrived = () => {
     if (name === 'book' && currentBookSub === 'archive') triggerArchiveCurtains();
@@ -1100,9 +1137,21 @@ document.getElementById('onboardLoginBtn').addEventListener('click', () => openA
 
 document.querySelectorAll('.study-tab').forEach(t => t.addEventListener('click', () => showScreen(t.dataset.screen)));
 document.querySelectorAll('[data-screen-jump]').forEach(el => el.addEventListener('click', () => showScreen(el.dataset.screenJump)));
+document.getElementById('turnPagePrevious').addEventListener('click', () => {
+  const index = SCREEN_ORDER.indexOf(currentScreen);
+  if (index > 0) showScreen(SCREEN_ORDER[index - 1]);
+});
+document.getElementById('turnPageNext').addEventListener('click', () => {
+  const index = SCREEN_ORDER.indexOf(currentScreen);
+  if (index < SCREEN_ORDER.length - 1) showScreen(SCREEN_ORDER[index + 1]);
+});
+const pageTurnObserver = new IntersectionObserver(([entry]) => {
+  document.body.classList.toggle('book-edges-visible', entry.isIntersecting);
+}, { threshold: 0.05 });
+pageTurnObserver.observe(document.getElementById('bookViewport'));
 document.querySelectorAll('[data-year-sub]').forEach(b => b.addEventListener('click', () => {
   currentYearSub = b.dataset.yearSub; selectedStickerId = null;
-  document.querySelectorAll('[data-year-sub]').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('[data-year-sub]').forEach(x => x.classList.toggle('active', x.dataset.yearSub === currentYearSub));
   ['deck','becoming','living'].forEach(id => document.getElementById('year-'+id).classList.toggle('active', id === currentYearSub));
   setTimeout(autoGrowAll, 15);
 }));

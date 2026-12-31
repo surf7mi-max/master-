@@ -19,15 +19,24 @@
       --page-edge-1: #f0e8e9; --page-edge-2: #dfd3d4;
     }
     body[data-theme="plum"] {
-      --desk-bg: #d4dcf3; --cover-bg: #eef2fc; --cover-glow: #c5d2f8;
-      --outer-line: #4f0c28; --cover-ink: #4f0c28; --lamb-hex: #4f0c28;
-      --curtain-main: #5e1836; --curtain-dark: #2e0616; --curtain-hi: #b8c6f0; --curtain-gold: #d6ba78;
-      --book-mat: #4f0c28; --paper: #f4f6fd; --paper-edge: #c5d2f8; --inner-border: #4f0c28;
-      --tint-box: rgba(197, 210, 248, 0.38); --ink: #36081b; --ink-soft: #6b4e64;
-      --foil: #4f0c28; --rule: rgba(79, 12, 40, 0.22); --wallpaper-ink: #4f0c28;
-      --star-color: #6f4e74; --star-glow: rgba(255, 250, 235, 0.95);
-      --page-edge-1: #eaeef9; --page-edge-2: #cfd8f0;
+      --desk-bg: #d8d9e1; --cover-bg: #ead9de; --cover-glow: #d6aeb8;
+      --outer-line: #5a1731; --cover-ink: #54162d; --lamb-hex: #54162d;
+      --curtain-main: #69213d; --curtain-dark: #350c1e; --curtain-hi: #d0a7b2; --curtain-gold: #d6ba78;
+      --book-mat: #5a1731; --paper: #fffaf8; --paper-edge: #ead6da; --inner-border: #5a1731;
+      --tint-box: #f0dfe2; --ink: #35101e; --ink-soft: #70555e;
+      --foil: #5a1731; --rule: rgba(90, 23, 49, 0.22); --wallpaper-ink: #5a1731;
+      --star-color: #704759; --star-glow: rgba(255, 250, 235, 0.95);
+      --page-edge-1: #f6e9eb; --page-edge-2: #ddc5cb;
     }
+    body[data-theme="plum"] .cover-center-glow {
+      background: radial-gradient(ellipse 64% 60% at 50% 50%, #fff8f6 0%, #f3dfe2 46%, #dfbec6 80%, rgba(100, 31, 55, 0.18) 100%);
+    }
+    body[data-theme="plum"] .folio-inner .paper-wear-layer { opacity: 0.08; }
+    body[data-theme="plum"] .folio-inner .paper-scuff-vignette { box-shadow: inset 0 0 42px rgba(70, 34, 44, 0.08), inset 20px 0 20px -16px rgba(30, 14, 20, 0.12), inset -6px 0 14px -8px rgba(70, 34, 44, 0.08); }
+    body[data-theme="plum"] .category-frame-box { background: rgba(255, 255, 255, 0.94); }
+    body[data-theme="plum"] .category-frame-box.is-focus { background: #f0dfe2; }
+    body[data-theme="plum"] .book-input, body[data-theme="plum"] .book-textarea, body[data-theme="plum"] .book-select { background: #fffdfc; }
+    body[data-theme="plum"] .book-input:focus, body[data-theme="plum"] .book-textarea:focus, body[data-theme="plum"] .book-select:focus { background: #fff; }
     body[data-theme="primrose"] {
       --desk-bg: #e6e1cc; --cover-bg: #f8f2d6; --cover-glow: #f1e379;
       --outer-line: #36396b; --cover-ink: #2b2d57; --lamb-hex: #26284a;
@@ -144,6 +153,16 @@
       background: linear-gradient(90deg, rgba(25,18,12,0.34) 0%, rgba(255,255,255,0.22) 22%, rgba(25,18,12,0.08) 55%, rgba(25,18,12,0.28) 100%);
       animation: pageSheen 1.18s ease forwards;
     }
+    .page-turn-edge { position: fixed; top: 50%; z-index: 32; width: 48px; height: min(58vh, 520px); padding: 0; border: 0; color: var(--foil); background: transparent; cursor: pointer; touch-action: manipulation; transform: translateY(-50%); visibility: hidden; pointer-events: none; }
+    body.book-edges-visible .page-turn-edge { visibility: visible; pointer-events: auto; }
+    .page-turn-previous { left: max(10px, calc((100vw - 760px) / 2)); }
+    .page-turn-next { right: max(10px, calc((100vw - 760px) / 2)); }
+    .page-turn-edge::after { content: ''; position: absolute; top: 50%; width: 10px; height: 42px; transform: translateY(-50%); opacity: 0; transition: opacity .2s ease, transform .2s ease; }
+    .page-turn-previous::after { left: 7px; border-left: 1px solid currentColor; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; }
+    .page-turn-next::after { right: 7px; border-right: 1px solid currentColor; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; }
+    .page-turn-edge:hover::after, .page-turn-edge:focus-visible::after { opacity: .65; }
+    .page-turn-previous:hover::after { transform: translate(-2px, -50%); }
+    .page-turn-next:hover::after { transform: translate(2px, -50%); }
     @keyframes pageSwingOutLeft {
       0%   { transform: rotateY(0deg) translateZ(0px); opacity: 1; filter: brightness(1); }
       45%  { transform: rotateY(-36deg) translateZ(24px); opacity: 0.96; filter: brightness(0.92); }
@@ -289,14 +308,14 @@
     }
     .cover-title-block { width: 100%; flex-shrink: 0; }
     .cover-small-top {
-      font-family: 'Metamorphous',Georgia,serif; font-size: 2.5cqw; letter-spacing: 0.24em;
-      color: var(--cover-ink); margin: 0; opacity: 0.88;
-      text-shadow: 0 0.6px 0 rgba(255,255,255,0.28);
+      font-family: 'Cormorant Garamond',Georgia,serif; font-size: 2.8cqw; font-weight: 600; letter-spacing: 0.24em;
+      color: var(--cover-ink); margin: 0; opacity: 0.92;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.52), 0 -0.6px 0 rgba(42,18,25,0.16);
     }
     .cover-year-hero {
-      font-family: 'Metamorphous',Georgia,serif; font-size: 13cqw; font-weight: 400;
-      letter-spacing: 0.08em; line-height: 0.96; margin: 1cqw 0 0; color: var(--cover-ink);
-      text-shadow: 0 0.75px 0 rgba(255,255,255,0.34), 0 -0.5px 0 rgba(20,24,18,0.16);
+      font-family: 'Cormorant Garamond',Georgia,serif; font-size: 14cqw; font-weight: 500;
+      letter-spacing: 0.07em; line-height: 0.96; margin: 1cqw 0 0; color: var(--cover-ink);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.68), 0 -1px 0 rgba(42,18,25,0.26), 0 2px 5px rgba(42,18,25,0.16);
     }
     .cover-edition-line {
       font-family: 'IM Fell English',Georgia,serif; font-style: italic; font-size: 2.6cqw;
@@ -320,14 +339,14 @@
     .back-stage-content { position: absolute; inset: 0; z-index: 6; pointer-events: none; text-align: center; color: var(--cover-ink); }
     .back-center-minimal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 72%; margin: 0; text-align: center; }
     .back-year-only {
-      font-family: 'Metamorphous',Georgia,serif; font-size: 8.2cqw; letter-spacing: 0.16em;
+      font-family: 'Cormorant Garamond',Georgia,serif; font-size: 8.2cqw; font-weight: 500; letter-spacing: 0.16em;
       margin: 0 0 1.4cqw; color: var(--cover-ink);
-      text-shadow: 0 0.75px 0 rgba(255,255,255,0.34), 0 -0.5px 0 rgba(20,24,18,0.16);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.64), 0 -1px 0 rgba(53,18,30,0.24), 0 2px 4px rgba(53,18,30,0.14);
     }
     .back-name-only {
-      font-family: 'IM Fell English',Georgia,serif; font-style: italic; font-size: 4.4cqw;
-      letter-spacing: 0.1em; margin: 0; color: var(--cover-ink); opacity: 0.86;
-      text-shadow: 0 0.6px 0 rgba(255,255,255,0.28);
+      font-family: 'Cormorant Garamond',Georgia,serif; font-style: normal; font-weight: 500; font-size: 4.8cqw;
+      letter-spacing: 0.1em; margin: 0; color: var(--cover-ink); opacity: 0.94;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.58), 0 -1px 0 rgba(42,18,25,0.2), 0 2px 4px rgba(42,18,25,0.14);
     }
     .back-nav-row { position: absolute; bottom: 11%; left: 0; right: 0; display: flex; justify-content: center; gap: 2.4cqw; pointer-events: auto; }
     /* ========= INNER BOOK PAGES ========= */
@@ -338,15 +357,20 @@
     .fc-tl { top: 5px; left: 5px; } .fc-tr { top: 5px; right: 5px; transform: scaleX(-1); }
     .fc-bl { bottom: 5px; left: 5px; transform: scaleY(-1); } .fc-br { bottom: 5px; right: 5px; transform: scale(-1,-1); }
 
-    .book-running-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
-    .main-menu-row { display: flex; gap: 20px; flex-wrap: wrap; font-family: 'Metamorphous',serif; font-size: 0.88rem; letter-spacing: 0.06em; color: var(--ink-soft); }
-    .menu-link { cursor: pointer; padding-bottom: 3px; border-bottom: 1.5px solid transparent; transition: color 0.25s; }
-    .menu-link.active { color: var(--ink); border-bottom-color: var(--foil); }
+    .book-running-head { display: flex; justify-content: center; align-items: center; margin-bottom: 24px; position: relative; }
+    .main-menu-row { display: flex; justify-content: center; align-items: baseline; gap: clamp(14px, 3vw, 28px); flex: 1; font-family: 'Metamorphous',serif; font-size: 0.78rem; letter-spacing: 0.06em; color: var(--ink-soft); }
+    .menu-link { cursor: pointer; padding: 4px 0 5px; border-bottom: 1px solid transparent; opacity: 0.48; font-size: 0.88em; transition: color 0.25s, opacity 0.25s, font-size 0.25s; }
+    .menu-link.active { color: var(--ink); opacity: 1; font-size: 1.12em; border-bottom: 1.5px solid var(--foil); }
+    .page-folio-num { position: absolute; right: 0; font-size: 0.68rem; letter-spacing: 0.12em; color: var(--ink-soft); }
     .page-folio-num { font-size: 0.74rem; letter-spacing: 0.12em; color: var(--ink-soft); }
 
-    .sub-chapter-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; font-family: 'Metamorphous','Cormorant Garamond',serif; font-size: 0.74rem; letter-spacing: 0.05em; color: var(--ink-soft); }
+    .sub-chapter-row { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; font-family: 'Metamorphous','Cormorant Garamond',serif; font-size: 0.74rem; letter-spacing: 0.05em; color: var(--ink-soft); }
     .sub-chap-btn { background: transparent; border: none; padding: 0 0 2px; font-family: inherit; font-size: inherit; letter-spacing: inherit; color: var(--ink-soft); cursor: pointer; border-bottom: 1px solid transparent; }
     .sub-chap-btn.active { color: var(--foil); border-bottom-color: var(--foil); }
+    .year-quick-nav { display: flex; justify-content: center; gap: clamp(8px, 2vw, 24px); padding: 0 0 10px; border-bottom: 1px solid var(--rule); }
+    .year-quick-nav[hidden] { display: none; }
+    .year-quick-tab { min-height: 36px; padding: 6px 10px; border: 1px solid transparent; background: transparent; color: var(--ink-soft); font-family: 'Cormorant Garamond','Shippori Mincho',serif; font-size: 0.88rem; letter-spacing: 0.035em; cursor: pointer; transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
+    .year-quick-tab.active { color: var(--ink); border-bottom-color: var(--foil); background: rgba(255,255,255,.32); }
 
     .editorial-lead { margin-bottom: 22px; position: relative; }
     .chapter-title-main { font-family: 'Metamorphous',Georgia,serif; font-size: 1.8rem; font-weight: 400; letter-spacing: 0.04em; line-height: 1.15; margin: 0 0 6px; color: var(--ink); }
@@ -576,8 +600,17 @@
       .top-row { justify-content: flex-start; }
       .top-row-tabs { overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; margin: 0 -4px; }
       .study-tab { white-space: nowrap; padding: 7px 10px 9px; }
+      .year-quick-nav { justify-content: flex-start; overflow-x: auto; margin: 0 -4px; padding: 0 4px 8px; }
+      .year-quick-tab { white-space: nowrap; flex: 0 0 auto; padding-inline: 8px; }
       .book-viewport { max-width: calc(100% - 20px); margin-top: 20px; }
+      .page-turn-edge { width: 28px; height: min(54vh, 420px); }
+      .page-turn-previous { left: 10px; }
+      .page-turn-next { right: 10px; }
+      .page-turn-edge::after { width: 7px; height: 32px; opacity: .28; }
       .context-ribbon { max-width: calc(100% - 20px); }
+      .book-running-head { padding-right: 0; margin-bottom: 18px; }
+      .main-menu-row { gap: clamp(11px, 3vw, 18px); font-size: .68rem; }
+      .page-folio-num { display: none; }
       .folio-inner { padding: 28px 18px 26px; }
       .archive-stage-box { padding: 24px 18px 22px; }
       .six-boxes-grid, .epilogue-dual-grid, .epilogue-closing-spread, .archive-spread { grid-template-columns: 1fr; gap: 20px; }
@@ -592,7 +625,6 @@
 
   <header class="app-masthead">
     <div class="app-brand">
-      <span class="app-brand-mark" aria-hidden="true">27</span>
       <div>
         <p class="app-brand-name">年間マスタープラン</p>
         <p class="app-brand-sub">A YEAR, INTENTIONALLY</p>
@@ -690,13 +722,18 @@
       <button class="mode-pill" id="openGuideBtn">ガイド</button>
       <button class="mode-pill" id="sampleToggleBtn">見本</button>
     </div>
-    <div class="top-row-tabs">
+    <div class="top-row-tabs" role="navigation" aria-label="本のページ">
       <button class="study-tab active" data-screen="cover">COVER</button>
       <button class="study-tab" data-screen="year">MY YEAR</button>
       <button class="study-tab" data-screen="path">MY PATH</button>
       <button class="study-tab" data-screen="book">MY BOOK</button>
       <button class="study-tab" data-screen="back">BACK COVER</button>
     </div>
+    <nav class="year-quick-nav" id="yearQuickNav" aria-label="MY YEAR の章" hidden>
+      <button class="year-quick-tab active" data-year-sub="deck" aria-current="page">01 The Deck</button>
+      <button class="year-quick-tab" data-year-sub="becoming">02 Becoming</button>
+      <button class="year-quick-tab" data-year-sub="living">03 Living</button>
+    </nav>
   </div>
 
   <div class="context-ribbon" id="contextRibbon" style="display:none;"></div>
@@ -861,6 +898,8 @@
       </div>
     </div>
   </div>
+  <button class="page-turn-edge page-turn-previous" id="turnPagePrevious" type="button" aria-label="前のページ"></button>
+  <button class="page-turn-edge page-turn-next" id="turnPageNext" type="button" aria-label="次のページ"></button>
 
   <!-- STICKER DRAWER -->
   <div class="sticker-drawer" id="stickerDrawer">
