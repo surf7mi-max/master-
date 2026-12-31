@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Master Plan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&family=Metamorphous&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body[data-theme="sage"] {
+      --desk-bg: #d9dfd0; --cover-bg: #ebe5d5; --cover-glow: #e8c5cb;
+      --outer-line: #344a2f; --cover-ink: #384a2f; --lamb-hex: #273623;
+      --curtain-main: #3f5739; --curtain-dark: #202d1d; --curtain-hi: #8ba37c; --curtain-gold: #c9ab63;
+      --book-mat: #b7c7a2; --paper: #faf1f2; --paper-edge: #ebd0d5; --inner-border: #3d5936;
+      --tint-box: rgba(235, 204, 210, 0.52); --ink: #22341f; --ink-soft: #566850;
+      --foil: #36572f; --rule: rgba(52, 74, 47, 0.24); --wallpaper-ink: #47663f;
+      --star-color: #7c6d42; --star-glow: rgba(246, 232, 182, 0.9);
+      --page-edge-1: #f0e8e9; --page-edge-2: #dfd3d4;
+    }
+    body[data-theme="plum"] {
+      --desk-bg: #d4dcf3; --cover-bg: #eef2fc; --cover-glow: #c5d2f8;
+      --outer-line: #4f0c28; --cover-ink: #4f0c28; --lamb-hex: #4f0c28;
+      --curtain-main: #5e1836; --curtain-dark: #2e0616; --curtain-hi: #b8c6f0; --curtain-gold: #d6ba78;
+      --book-mat: #4f0c28; --paper: #f4f6fd; --paper-edge: #c5d2f8; --inner-border: #4f0c28;
+      --tint-box: rgba(197, 210, 248, 0.38); --ink: #36081b; --ink-soft: #6b4e64;
+      --foil: #4f0c28; --rule: rgba(79, 12, 40, 0.22); --wallpaper-ink: #4f0c28;
+      --star-color: #6f4e74; --star-glow: rgba(255, 250, 235, 0.95);
+      --page-edge-1: #eaeef9; --page-edge-2: #cfd8f0;
+    }
+    body[data-theme="primrose"] {
+      --desk-bg: #e6e1cc; --cover-bg: #f8f2d6; --cover-glow: #f1e379;
+      --outer-line: #36396b; --cover-ink: #2b2d57; --lamb-hex: #26284a;
+      --curtain-main: #3e438a; --curtain-dark: #1f224b; --curtain-hi: #dfd277; --curtain-gold: #e4c96d;
+      --book-mat: #ede4b4; --paper: #fcf8e8; --paper-edge: #f0e7c2; --inner-border: #5054a8;
+      --tint-box: rgba(241, 227, 121, 0.32); --ink: #292b4d; --ink-soft: #646685;
+      --foil: #5054a8; --rule: rgba(54, 57, 107, 0.2); --wallpaper-ink: #5054a8;
+      --star-color: #6c639e; --star-glow: rgba(255, 248, 196, 0.95);
+      --page-edge-1: #f3edd6; --page-edge-2: #dfd7b6;
+    }
+
+    * { box-sizing: border-box; border-radius: 0 !important; }
+    body {
+      margin: 0; padding: 18px 14px 104px; background-color: var(--desk-bg); color: var(--ink);
+      font-family: 'Shippori Mincho', 'Cormorant Garamond', Georgia, serif;
+      line-height: 1.8; min-height: 100vh; overflow-x: hidden; position: relative;
+      transition: background-color 0.45s ease, color 0.35s ease;
+    }
+
+    /* ========= AMBIENT STARS ========= */
+    .ambient-stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .amb-star {
+      position: absolute; color: var(--star-color); opacity: 0.4;
+      filter: drop-shadow(0 0 4px var(--star-glow));
+      animation: starTwinkle var(--tw-dur, 4.8s) ease-in-out var(--tw-del, 0s) infinite,
+                 starDrift var(--dr-dur, 11s) ease-in-out var(--dr-del, 0s) infinite;
+    }
+    .amb-star svg { display: block; width: 100%; height: 100%; }
+    .amb-dot {
+      position: absolute; background: var(--star-color);
+      box-shadow: 0 0 6px 1px var(--star-glow); transform: rotate(45deg);
+      animation: starTwinkle var(--tw-dur, 5.2s) ease-in-out var(--tw-del, 0s) infinite,
+                 starDrift var(--dr-dur, 13s) ease-in-out var(--dr-del, 0s) infinite;
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: var(--op-min, 0.16); transform: scale(0.76) rotate(var(--st-rot, 0deg)); }
+      50%      { opacity: var(--op-max, 0.85); transform: scale(1.18) rotate(calc(var(--st-rot, 0deg) + 12deg)); }
+    }
+    @keyframes starDrift {
+      0%, 100% { margin-top: 0; margin-left: 0; }
+      50%      { margin-top: var(--dy, -7px); margin-left: var(--dx, 4px); }
+    }
+
+    body.is-onboarding .study-bar-wrap,
+    body.is-onboarding .context-ribbon,
+    body.is-onboarding .book-viewport,
+    body.is-onboarding .sticker-drawer { visibility: hidden; pointer-events: none; }
+
+    /* Owner-only panel (?owner=1 or Ctrl+Shift+E) */
+    .owner-banner {
+      display: none; max-width: 680px; margin: 0 auto 10px; padding: 6px 12px;
+      background: rgba(255,255,255,0.9); border: 1px solid var(--outer-line);
+      font-size: 0.68rem; color: var(--ink); justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 6px; position: relative; z-index: 25;
+    }
+    body.is-owner .owner-banner { display: flex; }
+    .owner-sliders { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .owner-sliders label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .owner-sliders input[type="range"] { width: 46px; accent-color: var(--outer-line); cursor: pointer; }
+    .owner-sliders input[type="checkbox"] { accent-color: var(--outer-line); cursor: pointer; margin: 0; }
+
+    .paper-wear-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 6; mix-blend-mode: multiply; opacity: 0.28;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse at 12% 16%, rgba(115,84,52,0.18) 0%, transparent 28%),
+        radial-gradient(circle at 88% 22%, rgba(110,82,55,0.14) 0%, transparent 22%),
+        radial-gradient(ellipse at 80% 84%, rgba(105,76,48,0.22) 0%, transparent 34%),
+        radial-gradient(circle at 18% 78%, rgba(120,90,58,0.15) 0%, transparent 24%);
+    }
+    .paper-scuff-vignette {
+      position: absolute; inset: 0; pointer-events: none; z-index: 7;
+      box-shadow: inset 0 0 55px rgba(70,52,34,0.16), inset 20px 0 26px -14px rgba(30,20,14,0.28), inset -6px 0 18px -6px rgba(70,52,34,0.12);
+    }
+    .back-scuff-vignette {
+      position: absolute; inset: 0; pointer-events: none; z-index: 7;
+      box-shadow: inset 0 0 55px rgba(70,52,34,0.16), inset -20px 0 26px -14px rgba(30,20,14,0.28), inset 6px 0 18px -6px rgba(70,52,34,0.12);
+    }
+    .wallpaper-pattern-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background-color: var(--wallpaper-ink); opacity: 0.065;
+      -webkit-mask-repeat: repeat; mask-repeat: repeat;
+      -webkit-mask-size: 195px auto; mask-size: 195px auto;
+      -webkit-mask-position: center top; mask-position: center top;
+    }
+
+    /* ========= SLOW, LUXURIOUS 3D BOOK PAGE-TURN ========= */
+    .book-viewport { perspective: 2400px; position: relative; z-index: 5; max-width: 680px; margin: 0 auto; }
+    .stage { display: none; justify-content: center; position: relative; transform-style: preserve-3d; backface-visibility: hidden; }
+    .stage.active { display: flex; }
+
+    .stage.is-leaving {
+      display: flex !important; position: absolute; top: 0; left: 0; right: 0; z-index: 25;
+      pointer-events: none; transform-origin: left center;
+      animation: pageSwingOutLeft 1.18s cubic-bezier(0.28, 0.04, 0.22, 1) forwards;
+    }
+    .stage.is-leaving-back {
+      display: flex !important; position: absolute; top: 0; left: 0; right: 0; z-index: 15;
+      pointer-events: none;
+      animation: pageStayBackFade 1.18s ease forwards;
+    }
+    .stage.is-entering {
+      display: flex !important; position: relative; z-index: 18;
+      animation: pageRevealUnder 1.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .stage.is-entering-back {
+      display: flex !important; position: relative; z-index: 26;
+      transform-origin: left center;
+      animation: pageSwingInFromLeft 1.18s cubic-bezier(0.22, 0.88, 0.26, 1) forwards;
+    }
+    .stage.is-leaving::after,
+    .stage.is-entering-back::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 40;
+      background: linear-gradient(90deg, rgba(25,18,12,0.34) 0%, rgba(255,255,255,0.22) 22%, rgba(25,18,12,0.08) 55%, rgba(25,18,12,0.28) 100%);
+      animation: pageSheen 1.18s ease forwards;
+    }
+    @keyframes pageSwingOutLeft {
+      0%   { transform: rotateY(0deg) translateZ(0px); opacity: 1; filter: brightness(1); }
+      45%  { transform: rotateY(-36deg) translateZ(24px); opacity: 0.96; filter: brightness(0.92); }
+      82%  { transform: rotateY(-86deg) translateZ(12px); opacity: 0.38; filter: brightness(0.75); }
+      100% { transform: rotateY(-108deg) translateZ(0px); opacity: 0; filter: brightness(0.68); }
+    }
+    @keyframes pageRevealUnder {
+      0%   { transform: scale(0.985) translateX(8px); filter: brightness(0.84); opacity: 0.9; }
+      100% { transform: scale(1) translateX(0); filter: brightness(1); opacity: 1; }
+    }
+    @keyframes pageSwingInFromLeft {
+      0%   { transform: rotateY(-106deg) translateZ(12px); opacity: 0; filter: brightness(0.72); }
+      22%  { opacity: 0.88; }
+      100% { transform: rotateY(0deg) translateZ(0px); opacity: 1; filter: brightness(1); }
+    }
+    @keyframes pageStayBackFade {
+      0%   { transform: scale(1); filter: brightness(1); opacity: 1; }
+      100% { transform: scale(0.985); filter: brightness(0.84); opacity: 0; }
+    }
+    @keyframes pageSheen { 0% { opacity: 0; } 42% { opacity: 0.9; } 100% { opacity: 0; } }
+    @keyframes subPageFlip {
+      0%   { opacity: 0; transform: perspective(1400px) rotateY(14deg) translateX(18px); filter: brightness(0.92); }
+      100% { opacity: 1; transform: perspective(1400px) rotateY(0deg) translateX(0); filter: brightness(1); }
+    }
+    @keyframes settleIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ========= TOP BARS (ORDER: LOGIN -> ACTION BUTTONS -> TABS) ========= */
+    .study-bar-wrap { max-width: 680px; margin: 0 auto 16px; position: relative; z-index: 20; }
+    .top-row {
+      display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px;
+      padding: 4px 0 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .top-row-actions {
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .top-row-tabs {
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px;
+      padding: 8px 0 4px;
+    }
+    .study-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .study-tab {
+      background: transparent; border: 1px solid transparent; color: var(--ink-soft);
+      font-family: 'Metamorphous','Cormorant Garamond',serif;
+      font-size: 0.78rem; letter-spacing: 0.08em; padding: 4px 8px; cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .study-tab.active { color: var(--ink); border-bottom-color: var(--foil); }
+    .mode-pill {
+      background: rgba(255,255,255,0.65); border: 1px solid var(--rule); color: var(--ink);
+      font-family: 'Shippori Mincho',serif; font-size: 0.74rem; padding: 4px 12px;
+      cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .mode-pill:hover { border-color: var(--ink); background: rgba(255,255,255,0.92); }
+    .mode-pill.is-active { background: var(--foil); color: var(--paper); border-color: var(--foil); }
+    .mode-pill.is-sample-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .mode-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+    .auth-email-badge { font-size: 0.68rem; color: var(--ink-soft); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tool-btn { background: transparent; border: 1px dashed var(--rule); padding: 3px 8px; font-family: 'Shippori Mincho',serif; font-size: 0.68rem; color: var(--ink-soft); cursor: pointer; }
+    .tool-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .save-status { font-size: 0.66rem; color: var(--ink-soft); letter-spacing: 0.06em; margin-right: auto; }
+
+    .context-ribbon { max-width: 680px; margin: 0 auto 14px; padding: 9px 14px; border: 1px solid var(--inner-border); background: var(--paper); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.76rem; color: var(--ink); position: relative; z-index: 20; }
+    .context-ribbon-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ribbon-btn { background: transparent; border: 1px solid var(--inner-border); color: var(--ink); font-family: 'Shippori Mincho',serif; font-size: 0.7rem; padding: 3px 9px; cursor: pointer; }
+    .ribbon-btn.primary { background: var(--foil); color: var(--paper); border-color: var(--foil); }
+
+    .book-input, .book-textarea, .book-select { width: 100%; font-family: inherit; font-size: inherit; font-weight: inherit; font-style: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; background: rgba(255,255,255,0.56); border: 1px dashed var(--rule); padding: 4px 7px; outline: none; transition: border-color 0.2s, background-color 0.2s; }
+    .book-input:focus, .book-textarea:focus, .book-select:focus { border-color: var(--foil); border-style: solid; background: rgba(255,255,255,0.88); }
+    .book-textarea { resize: none; overflow: hidden; min-height: 2.2em; display: block; }
+    .book-input::placeholder, .book-textarea::placeholder { color: var(--ink-soft); opacity: 0.65; }
+    .cover-inline-input { background: rgba(255,255,255,0.72); border: 1px dashed var(--outer-line); color: var(--cover-ink); font-family: inherit; font-size: inherit; letter-spacing: inherit; text-align: center; padding: 1px 6px; outline: none; max-width: 100%; }
+    .cover-inline-input:focus { border-style: solid; background: rgba(255,255,255,0.95); }
+    .empty-hint { color: var(--ink-soft); opacity: 0.68; font-style: italic; font-size: 0.92em; }
+    .mini-del-btn { background: transparent; border: none; color: var(--ink-soft); font-size: 0.85rem; line-height: 1; padding: 2px 5px; cursor: pointer; flex-shrink: 0; }
+    .mini-del-btn:hover { color: #9c2b2b; }
+    .add-line-btn { background: rgba(255,255,255,0.48); border: 1px dashed var(--rule); color: var(--foil); font-family: 'Shippori Mincho',serif; font-size: 0.74rem; padding: 4px 12px; cursor: pointer; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; }
+    .add-line-btn:hover { border-color: var(--foil); background: rgba(255,255,255,0.85); }
+
+    /* ========= BOOK SHELL ========= */
+    .unified-book-shell {
+      width: 100%; max-width: 680px; margin: 0 auto; position: relative;
+      box-shadow:
+        4px 2px 0 -1px var(--page-edge-1),
+        6px 3px 0 -1px var(--page-edge-2),
+        10px 5px 0 -2px var(--page-edge-1),
+        12px 6px 0 -2px var(--page-edge-2),
+        0 26px 46px rgba(25,20,22,0.28);
+    }
+    .unified-book-shell.is-inner { max-width: 640px; }
+
+    /* ========= FRONT & BACK COVER ========= */
+    .floral-cover {
+      width: 100%; aspect-ratio: 440 / 690; container-type: inline-size;
+      background-color: var(--cover-bg); position: relative; overflow: hidden;
+      border: 1.5px solid var(--outer-line);
+    }
+    .floral-cover::before {
+      content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 22px; z-index: 8; pointer-events: none;
+      background: linear-gradient(90deg, rgba(20,14,10,0.2) 0%, rgba(255,255,255,0.12) 45%, rgba(20,14,10,0.06) 70%, transparent 100%);
+    }
+    .cover-center-glow { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 1; }
+    body[data-theme="sage"] .cover-center-glow {
+      background:
+        radial-gradient(ellipse 64% 60% at 50% 50%, #fef9fa 0%, #f6e4e7 46%, #ecd4d8 80%, rgba(116, 132, 106, 0.14) 100%);
+    }
+    body[data-theme="plum"] .cover-center-glow {
+      background:
+        radial-gradient(ellipse 64% 60% at 50% 50%, #fcfdff 0%, #e3eafc 46%, #ced8f4 80%, rgba(98, 42, 66, 0.14) 100%);
+    }
+    body[data-theme="primrose"] .cover-center-glow {
+      background:
+        radial-gradient(ellipse 64% 60% at 50% 50%, #fffef5 0%, #f9f1bd 46%, #eee4a8 80%, rgba(74, 78, 128, 0.12) 100%);
+    }
+    .floral-cover .paper-wear-layer { opacity: 0.1; }
+    .cover-edition-line { color: var(--cover-ink) !important; opacity: 0.86; }
+    
+    .cover-floral-img-wrap {
+      position: absolute; inset: 0; z-index: 2; display: flex;
+      align-items: center; justify-content: center; pointer-events: none; overflow: hidden;
+      padding: 0;
+    }
+    .cover-floral-img-wrap img {
+      width: var(--frame-scale, 100%); height: var(--frame-scale, 100%);
+      max-width: none; max-height: none;
+      object-fit: fill; object-position: center center; display: block;
+    }
+    .cover-clean-border { position: absolute; inset: 4.5%; border: 1.2px solid var(--outer-line); z-index: 2; pointer-events: none; opacity: 0.45; display: none; }
+    .cover-clean-border::before { content: ''; position: absolute; inset: 6px; border: 0.6px solid var(--outer-line); }
+
+    .cover-sparkles { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+    .cover-sparkles .cs {
+      position: absolute; color: var(--star-color); opacity: 0.55;
+      filter: drop-shadow(0 0 3px var(--star-glow));
+      animation: starTwinkle var(--tw-dur, 4.2s) ease-in-out var(--tw-del, 0s) infinite;
+    }
+
+    .cover-stage-content {
+      position: absolute; top: 26%; bottom: 13%; left: 20%; right: 20%; z-index: 6;
+      display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--cover-ink);
+    }
+    .cover-title-block { width: 100%; flex-shrink: 0; }
+    .cover-small-top {
+      font-family: 'Metamorphous',Georgia,serif; font-size: 2.5cqw; letter-spacing: 0.24em;
+      color: var(--cover-ink); margin: 0; opacity: 0.88;
+      text-shadow: 0 0.6px 0 rgba(255,255,255,0.28);
+    }
+    .cover-year-hero {
+      font-family: 'Metamorphous',Georgia,serif; font-size: 13cqw; font-weight: 400;
+      letter-spacing: 0.08em; line-height: 0.96; margin: 1cqw 0 0; color: var(--cover-ink);
+      text-shadow: 0 0.75px 0 rgba(255,255,255,0.34), 0 -0.5px 0 rgba(20,24,18,0.16);
+    }
+    .cover-edition-line {
+      font-family: 'IM Fell English',Georgia,serif; font-style: italic; font-size: 2.6cqw;
+      letter-spacing: 0.07em; color: var(--cover-ink); margin: 1cqw 0 0; opacity: 0.86;
+      text-shadow: 0 0.6px 0 rgba(255,255,255,0.28);
+    }
+    .lamb-drop-zone {
+      width: 100%; margin-top: auto; margin-bottom: auto; height: 42%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; transform: translateY(1%);
+    }
+    .lamb-drop-zone img { max-width: 84%; max-height: 98%; width: auto; height: auto; object-fit: contain; display: block; }
+    body.is-editing.is-owner .lamb-drop-zone { cursor: pointer; }
+    .open-folio-btn {
+      background: rgba(255,255,255,0.68); border: 1px solid var(--outer-line); color: var(--cover-ink);
+      font-family: 'Shippori Mincho',serif; font-size: 2.2cqw; letter-spacing: 0.2em;
+      padding: 0.9cqw 4cqw; cursor: pointer; flex-shrink: 0; transition: all 0.3s ease; margin-top: 1cqw;
+    }
+    .open-folio-btn:hover { background: var(--outer-line); color: var(--cover-bg); transform: translateY(-1px); }
+
+    .back-stage-content { position: absolute; inset: 0; z-index: 6; pointer-events: none; text-align: center; color: var(--cover-ink); }
+    .back-center-minimal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 72%; margin: 0; text-align: center; }
+    .back-year-only {
+      font-family: 'Metamorphous',Georgia,serif; font-size: 8.2cqw; letter-spacing: 0.16em;
+      margin: 0 0 1.4cqw; color: var(--cover-ink);
+      text-shadow: 0 0.75px 0 rgba(255,255,255,0.34), 0 -0.5px 0 rgba(20,24,18,0.16);
+    }
+    .back-name-only {
+      font-family: 'IM Fell English',Georgia,serif; font-style: italic; font-size: 4.4cqw;
+      letter-spacing: 0.1em; margin: 0; color: var(--cover-ink); opacity: 0.86;
+      text-shadow: 0 0.6px 0 rgba(255,255,255,0.28);
+    }
+    .back-nav-row { position: absolute; bottom: 11%; left: 0; right: 0; display: flex; justify-content: center; gap: 2.4cqw; pointer-events: auto; }
+    /* ========= INNER BOOK PAGES ========= */
+    .folio-book { width: 100%; min-height: 920px; background-color: var(--book-mat); border: 1.5px solid var(--outer-line); padding: 12px; position: relative; display: flex; flex-direction: column; overflow: hidden; }
+    .folio-inner { flex: 1; background-color: var(--paper); box-shadow: inset 0 0 85px var(--paper-edge); border: 1px solid var(--inner-border); padding: 36px 38px 32px; position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .folio-content { position: relative; z-index: 3; }
+    .folio-corner { position: absolute; width: 34px; height: 34px; color: var(--inner-border); pointer-events: none; opacity: 0.78; z-index: 4; }
+    .fc-tl { top: 5px; left: 5px; } .fc-tr { top: 5px; right: 5px; transform: scaleX(-1); }
+    .fc-bl { bottom: 5px; left: 5px; transform: scaleY(-1); } .fc-br { bottom: 5px; right: 5px; transform: scale(-1,-1); }
+
+    .book-running-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
+    .main-menu-row { display: flex; gap: 20px; flex-wrap: wrap; font-family: 'Metamorphous',serif; font-size: 0.88rem; letter-spacing: 0.06em; color: var(--ink-soft); }
+    .menu-link { cursor: pointer; padding-bottom: 3px; border-bottom: 1.5px solid transparent; transition: color 0.25s; }
+    .menu-link.active { color: var(--ink); border-bottom-color: var(--foil); }
+    .page-folio-num { font-size: 0.74rem; letter-spacing: 0.12em; color: var(--ink-soft); }
+
+    .sub-chapter-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; font-family: 'Metamorphous','Cormorant Garamond',serif; font-size: 0.74rem; letter-spacing: 0.05em; color: var(--ink-soft); }
+    .sub-chap-btn { background: transparent; border: none; padding: 0 0 2px; font-family: inherit; font-size: inherit; letter-spacing: inherit; color: var(--ink-soft); cursor: pointer; border-bottom: 1px solid transparent; }
+    .sub-chap-btn.active { color: var(--foil); border-bottom-color: var(--foil); }
+
+    .editorial-lead { margin-bottom: 22px; position: relative; }
+    .chapter-title-main { font-family: 'Metamorphous',Georgia,serif; font-size: 1.8rem; font-weight: 400; letter-spacing: 0.04em; line-height: 1.15; margin: 0 0 6px; color: var(--ink); }
+    .chapter-sub-jp { font-size: 0.82rem; color: var(--ink-soft); letter-spacing: 0.08em; margin: 0 0 18px; }
+    .motto-block { padding: 12px 18px; border-left: 2.5px solid var(--inner-border); background: var(--tint-box); }
+    .motto-label { font-size: 0.72rem; letter-spacing: 0.14em; color: var(--foil); margin-bottom: 4px; font-weight: 600; }
+    .motto-sentence { font-size: 1.02rem; line-height: 1.7; margin: 0; color: var(--ink); }
+
+    .sub-panel { display: none; position: relative; min-height: 520px; }
+    .sub-panel.active { display: block; animation: subPageFlip 0.82s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sticker-page-host { position: relative; min-height: 520px; }
+
+    /* ========= STICKERS ========= */
+    .sticker-layer { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
+    .placed-sticker { position: absolute; transform: translate(-50%,-50%) rotate(var(--stk-rot,0deg)); width: var(--stk-size, 90px); pointer-events: none; user-select: none; -webkit-user-select: none; }
+    body.is-editing .placed-sticker { pointer-events: auto; cursor: grab; touch-action: none; }
+    body.is-editing .placed-sticker:active { cursor: grabbing; }
+    body.is-editing .placed-sticker.is-selected { outline: 1.5px dashed var(--foil); outline-offset: 4px; z-index: 15; }
+    .placed-sticker img { width: 100%; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 2px 3px rgba(30,22,16,0.14)); }
+    .stk-handle { display: none; position: absolute; z-index: 25; }
+    body.is-editing .placed-sticker.is-selected .stk-handle { display: flex; align-items: center; justify-content: center; }
+    .stk-resize-handle { right: -12px; bottom: -12px; width: 22px; height: 22px; background: var(--paper); border: 1.5px solid var(--foil); color: var(--foil); font-size: 0.72rem; cursor: nwse-resize; touch-action: none; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+    .stk-rotate-handle { left: 50%; top: -28px; transform: translateX(-50%); width: 22px; height: 22px; background: var(--paper); border: 1.5px solid var(--foil); color: var(--foil); font-size: 0.72rem; cursor: grab; touch-action: none; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+    .stk-del-handle { right: -12px; top: -12px; width: 22px; height: 22px; background: #9c2b2b; border: 1px solid #fff; color: #fff; font-size: 0.78rem; cursor: pointer; line-height: 1; padding: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+
+    .sticker-drawer { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 640px; background: var(--paper); border: 1.5px solid var(--inner-border); box-shadow: 0 18px 40px rgba(0,0,0,0.24); z-index: 90; display: none; flex-direction: column; overflow: hidden; }
+    .sticker-drawer.open { display: flex; animation: settleIn 0.22s ease; }
+    .sticker-drawer-head { padding: 8px 14px; background: var(--tint-box); border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--ink); gap: 8px; }
+    .sticker-drawer-grid { padding: 10px 12px; display: flex; gap: 8px; overflow-x: auto; align-items: center; }
+    .sticker-pick-btn { flex: 0 0 auto; width: 62px; height: 62px; background: rgba(255,255,255,0.75); border: 1px solid var(--rule); padding: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.16s ease, border-color 0.16s ease; }
+    .sticker-pick-btn:hover { transform: translateY(-2px); border-color: var(--foil); }
+    .sticker-pick-btn img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .sticker-upload-btn { flex: 0 0 auto; width: 62px; height: 62px; background: transparent; border: 1px dashed var(--foil); color: var(--foil); font-family: 'Shippori Mincho',serif; font-size: 0.62rem; line-height: 1.3; cursor: pointer; padding: 4px; }
+
+    /* ========= GRIDS ========= */
+    .six-boxes-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-bottom: 24px; }
+    .category-frame-box { border: 0.85px solid var(--rule); padding: 14px 16px 16px; position: relative; background: rgba(255,255,255,0.42); transition: transform 0.35s ease; }
+    .category-frame-box:hover { transform: translateY(-2px); }
+    .category-frame-box.is-focus { border: 1.2px solid var(--inner-border); background: var(--tint-box); }
+    .category-frame-box.is-focus::before { content: ''; position: absolute; inset: 3px; border: 0.5px solid var(--inner-border); opacity: 0.45; pointer-events: none; }
+    .cat-box-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 6px; }
+    .cat-box-title { font-family: 'Metamorphous',serif; font-size: 0.96rem; margin: 0; line-height: 1.2; }
+    .cat-box-jp { font-family: 'Shippori Mincho',serif; font-size: 0.68rem; color: var(--ink-soft); display: block; margin-top: 1px; }
+    .focus-mark-jp { font-size: 0.64rem; letter-spacing: 0.08em; color: var(--foil); border: 0.85px solid var(--foil); padding: 1px 6px; white-space: nowrap; background: rgba(255,255,255,0.75); }
+    .focus-toggle-btn { font-family: 'Shippori Mincho',serif; font-size: 0.64rem; letter-spacing: 0.06em; padding: 2px 7px; cursor: pointer; white-space: nowrap; border: 0.85px dashed var(--rule); background: rgba(255,255,255,0.6); color: var(--ink-soft); }
+    .focus-toggle-btn.is-on { border: 0.85px solid var(--foil); color: var(--foil); background: rgba(255,255,255,0.9); font-weight: 600; }
+    .cat-box-body { margin: 0; font-size: 0.8rem; line-height: 1.7; }
+    .aside-title-jp { font-size: 0.74rem; letter-spacing: 0.14em; color: var(--foil); margin: 0 0 10px; font-weight: 600; }
+    .plain-dash-list { list-style: none; padding: 0; margin: 0; font-size: 0.82rem; line-height: 1.85; color: var(--ink-soft); width: 100%; }
+    .plain-dash-list li { margin-bottom: 6px; padding-left: 14px; position: relative; display: flex; align-items: center; gap: 6px; }
+    .plain-dash-list li::before { content: '—'; position: absolute; left: 0; color: var(--foil); }
+
+    .goal-featured { margin-bottom: 24px; padding-bottom: 18px; border-bottom: 0.5px solid var(--rule); }
+    .goal-featured:last-of-type { border-bottom: none; }
+    .goal-head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .goal-cat-kicker { font-family: 'Metamorphous',serif; font-size: 0.88rem; color: var(--foil); margin: 0; }
+    .goal-cat-kicker span { font-family: 'Shippori Mincho',serif; font-size: 0.72rem; color: var(--ink-soft); margin-left: 6px; }
+    .goal-headline { font-size: 1.12rem; font-weight: 500; line-height: 1.45; margin: 0 0 12px; }
+    .goal-meta-grid { display: grid; grid-template-columns: 120px 1fr; gap: 8px 14px; font-size: 0.82rem; line-height: 1.75; align-items: start; }
+    .goal-meta-label { color: var(--ink-soft); font-size: 0.74rem; padding-top: 3px; }
+    .goal-meta-val { margin: 0; }
+
+    .path-group { margin-bottom: 24px; }
+    .path-group-title { font-family: 'Metamorphous',serif; font-size: 1rem; color: var(--foil); margin: 0 0 4px; }
+    .path-group-sub { font-size: 0.76rem; color: var(--ink-soft); margin: 0 0 14px; }
+    .action-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; font-size: 0.88rem; line-height: 1.7; }
+    .action-check-btn { background: transparent; border: none; font-size: 0.88rem; color: var(--foil); padding: 1px 2px 0 0; cursor: pointer; flex-shrink: 0; font-family: inherit; }
+    .action-item.done .action-text { color: var(--ink-soft); text-decoration: line-through; }
+    .action-cat-note { display: block; font-size: 0.72rem; color: var(--ink-soft); margin-top: 2px; }
+
+    .month-switch-row { display: flex; align-items: baseline; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+    .month-current { font-size: 1.32rem; font-weight: 500; letter-spacing: 0.08em; margin: 0; }
+    .month-ghost-links { font-size: 0.78rem; color: var(--ink-soft); letter-spacing: 0.08em; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .month-tab-btn { background: transparent; border: none; border-bottom: 1px solid transparent; padding: 0 0 2px; font-family: inherit; font-size: inherit; color: var(--ink-soft); cursor: pointer; }
+    .month-tab-btn.active { color: var(--foil); border-bottom-color: var(--foil); font-weight: 600; }
+
+    .epilogue-dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 30px; }
+    .epilogue-col-title { font-family: 'Metamorphous',serif; font-size: 1rem; color: var(--foil); margin: 0 0 4px; }
+    .epilogue-col-sub { font-size: 0.75rem; color: var(--ink-soft); margin: 0 0 18px; }
+    .reflection-stat { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+    .stat-numeral { font-family: 'Cormorant Garamond',serif; font-size: 2.2rem; line-height: 1; color: var(--ink); min-width: 44px; display: inline-flex; align-items: baseline; }
+    .stat-numeral small { font-family: 'Shippori Mincho',serif; font-size: 0.76rem; color: var(--ink-soft); margin-left: 2px; }
+    .stat-detail-title { font-size: 0.88rem; margin: 0 0 2px; }
+    .stat-detail-list { font-size: 0.73rem; color: var(--ink-soft); margin: 0; line-height: 1.55; }
+    .epilogue-closing-spread { display: grid; grid-template-columns: 190px 1fr; gap: 22px; align-items: center; padding-top: 24px; border-top: 0.75px solid var(--rule); }
+    .epilogue-essay-title { font-size: 0.74rem; letter-spacing: 0.14em; color: var(--foil); margin: 0 0 8px; font-weight: 600; }
+    .epilogue-essay { font-size: 0.86rem; line-height: 1.9; margin: 0; }
+
+    /* ========= ARCHIVE CURTAIN STAGE (CUSTOM CURTAIN.PNG + THEME RECOLOR) ========= */
+    .archive-stage-box {
+      position: relative; overflow: hidden; padding: 32px 30px 28px;
+      min-height: 540px; border: 1.2px solid var(--outer-line);
+      background: rgba(255,255,255,0.22);
+    }
+    .theater-valance { position: absolute; top: 0; left: 0; right: 0; height: 48px; z-index: 16; pointer-events: none; }
+    .theater-valance svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.22)); }
+
+   .curtain-panel {
+      position: absolute; top: 0; bottom: 0; width: 51%; z-index: 14;
+      pointer-events: none; overflow: hidden;
+      transition: transform 2.4s cubic-bezier(0.25, 0.08, 0.25, 1), opacity 0.7s ease 1.55s;
+      filter: contrast(0.92) saturate(0.76) sepia(0.14);
+    }
+    .curtain-panel::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+      mix-blend-mode: multiply; opacity: 0.34;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, rgba(28,20,14,0.28) 0%, transparent 18%, transparent 78%, rgba(28,20,14,0.3) 100%);
+    }
+    .curtain-left { left: 0; transform: translateX(0); transform-origin: left center; box-shadow: 6px 0 22px rgba(24,18,12,0.28); }
+    .curtain-right { right: 0; transform: translateX(0); transform-origin: right center; box-shadow: -6px 0 22px rgba(24,18,12,0.28); }
+    .archive-stage-box.is-resetting .curtain-panel { transition: none !important; }
+    .archive-stage-box.curtains-open .curtain-left  { transform: translateX(-100%); opacity: 0; }
+    .archive-stage-box.curtains-open .curtain-right { transform: translateX(100%); opacity: 0; }
+    .curtain-panel svg, .curtain-panel img { position: relative; z-index: 1; width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    .curtain-tieback-edge {
+      position: absolute; top: 0; bottom: 0; width: 18px; z-index: 13; pointer-events: none; opacity: 0;
+      transition: opacity 0.9s ease 1.0s;
+    }
+    .curtain-tieback-edge.is-left { left: 0; background: linear-gradient(90deg, var(--curtain-dark) 0%, var(--curtain-main) 55%, transparent 100%); }
+    .curtain-tieback-edge.is-right { right: 0; background: linear-gradient(-90deg, var(--curtain-dark) 0%, var(--curtain-main) 55%, transparent 100%); }
+    .archive-stage-box.is-resetting .curtain-tieback-edge { transition: none !important; }
+    .archive-stage-box.curtains-open .curtain-tieback-edge { opacity: 0.62; }
+
+    .archive-spread { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px 22px; align-items: start; }
+    .archive-entry:nth-child(2n) { margin-top: 16px; }
+    .archive-photo-plate { width: 100%; aspect-ratio: 4/3; border: 0.75px solid var(--rule); background: rgba(255,255,255,0.45); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; position: relative; overflow: hidden; transition: transform 0.35s ease; }
+    body.is-editing .archive-photo-plate { cursor: pointer; }
+    .archive-photo-plate img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .archive-photo-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.72); display: none; align-items: center; justify-content: center; font-size: 0.74rem; color: var(--ink); }
+    body.is-editing .archive-photo-plate:hover .archive-photo-overlay { display: flex; }
+    .archive-entry:hover .archive-photo-plate { transform: translateY(-2px); }
+    .archive-meta-row { display: flex; justify-content: space-between; font-size: 0.72rem; margin-bottom: 4px; gap: 6px; align-items: center; }
+    .archive-date { color: var(--ink-soft); }
+    .archive-kind { color: var(--foil); font-weight: 600; }
+    .archive-title { font-size: 0.92rem; font-weight: 500; margin: 0 0 4px; line-height: 1.4; }
+    .archive-body { font-size: 0.76rem; line-height: 1.75; color: var(--ink-soft); margin: 0; }
+
+    .folio-footer { position: relative; z-index: 3; margin-top: 26px; padding-top: 14px; border-top: 0.75px solid var(--rule); display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; letter-spacing: 0.12em; color: var(--ink-soft); }
+    .folio-btn { background: transparent; border: 0.75px solid var(--ink); color: var(--ink); font-family: 'Shippori Mincho',serif; font-size: 0.72rem; letter-spacing: 0.12em; padding: 5px 12px; cursor: pointer; transition: all 0.25s ease; }
+    .folio-btn:hover { background: var(--ink); color: var(--paper); }
+
+    /* ========= ONBOARDING (ONLY PLACE TO PICK THEME COLOR!) ========= */
+    .onboarding-overlay { position: fixed; inset: 0; z-index: 200; background-color: transparent; display: none; align-items: center; justify-content: center; padding: 32px 24px; overflow-y: auto; }
+    .onboarding-overlay.open { display: flex; }
+    .onboarding-card { width: 100%; max-width: 380px; background: transparent; border: none; box-shadow: none; padding: 0; text-align: center; position: relative; animation: settleIn 0.65s ease; }
+    .onboarding-preview { margin: 0 auto 38px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); width: 70%; }
+    .onboarding-prev-top { font-family: 'Metamorphous',serif; font-size: 0.62rem; letter-spacing: 0.28em; color: var(--cover-ink); margin: 0; opacity: 0.72; }
+    .onboarding-prev-year { font-family: 'Metamorphous',serif; font-size: 3.6rem; line-height: 1.02; color: var(--cover-ink); margin: 6px 0 4px; letter-spacing: 0.06em; }
+    .onboarding-prev-edition { font-family: 'IM Fell English',serif; font-style: italic; font-size: 0.84rem; color: var(--ink-soft); margin: 0 0 6px; letter-spacing: 0.06em; }
+    .onboarding-prev-name { font-family: 'IM Fell English',serif; font-style: italic; font-size: 1.05rem; color: var(--cover-ink); margin: 0; min-height: 1.3em; word-break: break-all; }
+    .onboarding-field-label { display: block; font-size: 0.68rem; letter-spacing: 0.18em; color: var(--ink-soft); margin-bottom: 6px; }
+    .onboarding-line-input { width: 100%; max-width: 240px; margin: 0 auto 30px; display: block; background: transparent; border: none; border-bottom: 1px solid var(--outer-line); padding: 7px 4px 5px; text-align: center; font-family: 'Shippori Mincho',serif; font-size: 0.98rem; color: var(--ink); outline: none; }
+    .onboarding-line-input::placeholder { color: var(--ink-soft); opacity: 0.45; }
+    .onboarding-swatches { display: flex; justify-content: center; gap: 28px; margin: 12px 0 10px; }
+    .onboarding-swatch { background: transparent; border: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 9px; font-family: 'Cormorant Garamond',serif; font-size: 0.82rem; letter-spacing: 0.08em; color: var(--ink-soft); transition: color 0.25s, transform 0.25s; }
+    .onboarding-swatch.active { color: var(--cover-ink); font-weight: 600; transform: translateY(-2px); }
+    .onboarding-swatch-dot { width: 32px; height: 32px; border-radius: 50% !important; transition: box-shadow 0.25s; }
+    .onboarding-swatch.active .onboarding-swatch-dot { box-shadow: 0 0 0 3.5px var(--desk-bg), 0 0 0 4.5px var(--outer-line); }
+    .onboarding-note { font-size: 0.66rem; color: var(--ink-soft); margin: 0 0 30px; opacity: 0.72; letter-spacing: 0.04em; }
+    .onboarding-start-btn { display: inline-block; padding: 9px 38px; background: var(--outer-line); border: none; color: var(--cover-bg); font-family: 'Metamorphous',serif; font-size: 0.76rem; letter-spacing: 0.24em; cursor: pointer; transition: opacity 0.25s, transform 0.25s; }
+    .onboarding-start-btn:hover { opacity: 0.86; transform: translateY(-1px); }
+    .onboarding-login-link { display: block; margin: 16px auto 0; background: transparent; border: none; color: var(--ink-soft); font-family: 'Shippori Mincho',serif; font-size: 0.7rem; letter-spacing: 0.04em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: 0.8; }
+
+    /* ========= MODALS ========= */
+    .guide-backdrop { position: fixed; inset: 0; background: rgba(25,22,24,0.48); backdrop-filter: blur(2px); z-index: 250; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .guide-backdrop.open { display: flex; animation: settleIn 0.25s ease; }
+    .guide-sheet { width: 100%; max-width: 580px; max-height: 88vh; background: var(--paper); border: 1.5px solid var(--inner-border); box-shadow: 0 24px 48px rgba(0,0,0,0.28); display: flex; flex-direction: column; overflow: hidden; }
+    .guide-sheet.is-narrow { max-width: 420px; }
+    .guide-head { padding: 14px 20px; background: var(--tint-box); border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .guide-step-dots { display: flex; gap: 6px; align-items: center; }
+    .guide-dot { width: 24px; height: 24px; border: 1px solid var(--rule); background: rgba(255,255,255,0.6); color: var(--ink-soft); font-family: 'Cormorant Garamond',serif; font-size: 0.84rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .guide-dot.active { background: var(--foil); border-color: var(--foil); color: var(--paper); font-weight: 600; }
+    .guide-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+    .guide-kicker { font-family: 'Metamorphous',serif; font-size: 0.76rem; letter-spacing: 0.1em; color: var(--foil); margin: 0 0 4px; }
+    .guide-title { font-size: 1.18rem; font-weight: 500; margin: 0 0 6px; }
+    .guide-desc { font-size: 0.8rem; color: var(--ink-soft); margin: 0 0 16px; line-height: 1.65; }
+    .guide-field { margin-bottom: 14px; }
+    .guide-label { display: block; font-size: 0.74rem; color: var(--foil); margin-bottom: 4px; font-weight: 600; }
+    .guide-card { border: 0.85px solid var(--rule); padding: 10px 12px; background: rgba(255,255,255,0.5); margin-bottom: 10px; }
+    .guide-foot { padding: 12px 20px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(255,255,255,0.45); }
+
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-tab { flex: 1; background: transparent; border: 1px solid var(--rule); padding: 7px 10px; font-family: 'Shippori Mincho',serif; font-size: 0.8rem; color: var(--ink-soft); cursor: pointer; }
+    .auth-tab.active { background: var(--foil); border-color: var(--foil); color: var(--paper); }
+    .auth-msg { font-size: 0.76rem; margin: 8px 0 0; line-height: 1.5; min-height: 1.2em; }
+    .auth-msg.is-error { color: #9c2b2b; }
+    .auth-msg.is-ok { color: var(--foil); }
+    .auth-submit-btn { width: 100%; margin-top: 10px; padding: 9px 14px; background: var(--foil); border: 1px solid var(--foil); color: var(--paper); font-family: 'Shippori Mincho',serif; font-size: 0.86rem; letter-spacing: 0.1em; cursor: pointer; }
+    .auth-submit-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    @media (max-width: 600px) {
+      .folio-inner { padding: 28px 18px 26px; }
+      .archive-stage-box { padding: 24px 18px 22px; }
+      .six-boxes-grid, .epilogue-dual-grid, .epilogue-closing-spread, .archive-spread { grid-template-columns: 1fr; gap: 20px; }
+      .archive-entry:nth-child(2n) { margin-top: 0; }
+      .goal-meta-grid { grid-template-columns: 1fr; gap: 2px; }
+      .goal-meta-label { margin-top: 6px; color: var(--foil); }
+    }
+  </style>
+</head>
+<body data-theme="sage">
+  <div class="ambient-stars" id="ambientStars" aria-hidden="true"></div>
+
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <g id="folio-corner-art">
+        <path d="M2,42 C2,21 10,10 26,4 L42,2 M5,35 C9,19 18,9 35,5" fill="none" stroke="currentColor" stroke-width="0.85"/>
+        <circle cx="6.5" cy="6.5" r="1.4" fill="currentColor"/>
+      </g>
+      <linearGradient id="velvetLeftGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="var(--curtain-dark)"/>
+        <stop offset="24%" stop-color="var(--curtain-hi)"/>
+        <stop offset="50%" stop-color="var(--curtain-main)"/>
+        <stop offset="78%" stop-color="var(--curtain-dark)"/>
+        <stop offset="100%" stop-color="var(--curtain-main)"/>
+      </linearGradient>
+      <linearGradient id="velvetValanceGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--curtain-dark)"/>
+        <stop offset="55%" stop-color="var(--curtain-main)"/>
+        <stop offset="100%" stop-color="var(--curtain-dark)"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- OWNER-ONLY PANEL (?owner=1 or Ctrl+Shift+E) -->
+  <div class="owner-banner" id="ownerBanner">
+    <div class="owner-sliders">
+      <strong>⚙ 制作者</strong>
+      <label>枠 <input type="range" id="frameScaleRange" min="80" max="125" value="100"></label>
+      <label>上 <input type="range" id="topTrimRange" min="0" max="24" value="0"></label>
+      <label>下 <input type="range" id="bottomTrimRange" min="0" max="30" value="0"></label>
+      <label>左 <input type="range" id="leftTrimRange" min="0" max="24" value="0"></label>
+      <label>右 <input type="range" id="rightTrimRange" min="0" max="24" value="0"></label>
+      <label>文字消し <input type="range" id="eraserSizeRange" min="0" max="42" value="0"></label>
+      <label><input type="checkbox" id="colorizeFrameCheck" checked> テーマ色</label>
+      <label><input type="checkbox" id="mirrorFrameCheck"> 左右対称</label>
+    </div>
+    <div class="study-group">
+      <button class="tool-btn" id="floralUploadBtn">枠画像</button>
+      <button class="tool-btn" id="curtainUploadBtn">幕画像</button>
+      <button class="tool-btn" id="wallpaperUploadBtn">壁紙</button>
+      <button class="tool-btn" id="copyCoverSettingsBtn">数値コピー</button>
+      <button class="tool-btn" id="exitOwnerBtn">閉じる</button>
+    </div>
+  </div>
+
+  <!-- INITIAL WELCOME SCREEN (ONLY PLACE TO PICK THEME COLOR) -->
+  <div class="onboarding-overlay" id="onboardingOverlay">
+    <div class="onboarding-card">
+      <div class="onboarding-preview">
+        <p class="onboarding-prev-top">MASTER PLAN</p>
+        <p class="onboarding-prev-year">2027</p>
+        <p class="onboarding-prev-edition">Year of the Lamb</p>
+        <p class="onboarding-prev-name" id="onboardPreviewName">Your Name</p>
+      </div>
+      <label class="onboarding-field-label" for="onboardNameInput">NAME</label>
+      <input class="onboarding-line-input" id="onboardNameInput" placeholder="お名前を入力" maxlength="28">
+      <span class="onboarding-field-label">COLOR</span>
+      <div class="onboarding-swatches">
+        <button type="button" class="onboarding-swatch active" data-onboard-theme="sage">
+          <span class="onboarding-swatch-dot" style="background:linear-gradient(135deg,#7b8c63 52%,#ebd0d5 52%);"></span>
+          <span>Sage</span>
+        </button>
+        <button type="button" class="onboarding-swatch" data-onboard-theme="plum">
+          <span class="onboarding-swatch-dot" style="background:linear-gradient(135deg,#4f0c28 52%,#c5d2f8 52%);"></span>
+          <span>Plum</span>
+        </button>
+        <button type="button" class="onboarding-swatch" data-onboard-theme="primrose">
+          <span class="onboarding-swatch-dot" style="background:linear-gradient(135deg,#f1e379 52%,#5054a8 52%);"></span>
+          <span>Primrose</span>
+        </button>
+      </div>
+      <p class="onboarding-note">カラーは決定後、変更できません</p>
+      <button type="button" class="onboarding-start-btn" id="onboardStartBtn">OPEN</button>
+      <button type="button" class="onboarding-login-link" id="onboardLoginBtn">すでにアカウントがある方はログイン</button>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION: 1) LOGIN  2) ACTIONS  3) PAGE TABS (NO THEME SWITCHER) -->
+  <div class="study-bar-wrap">
+    <div class="top-row">
+      <span class="save-status" id="saveStatus"></span>
+      <button class="tool-btn" id="exportJsonBtn">保存</button>
+      <button class="tool-btn" id="importJsonBtn">読込</button>
+      <span id="authBarSlot" class="study-group"></span>
+    </div>
+    <div class="top-row-actions">
+      <button class="mode-pill" id="editModeBtn">✎ 編集モード</button>
+      <button class="mode-pill" id="stickerToggleBtn">✦ シール</button>
+      <button class="mode-pill" id="openGuideBtn">ガイド</button>
+      <button class="mode-pill" id="sampleToggleBtn">見本</button>
+    </div>
+    <div class="top-row-tabs">
+      <button class="study-tab active" data-screen="cover">COVER</button>
+      <button class="study-tab" data-screen="year">MY YEAR</button>
+      <button class="study-tab" data-screen="path">MY PATH</button>
+      <button class="study-tab" data-screen="book">MY BOOK</button>
+      <button class="study-tab" data-screen="back">BACK COVER</button>
+    </div>
+  </div>
+
+  <div class="context-ribbon" id="contextRibbon" style="display:none;"></div>
+
+  <!-- BOOK VIEWPORT -->
+  <div class="book-viewport" id="bookViewport">
+    <div class="stage active" id="screen-cover">
+      <div class="unified-book-shell">
+        <article class="floral-cover">
+          <div class="cover-center-glow"></div>
+          <div class="paper-wear-layer"></div>
+          <div class="paper-scuff-vignette"></div>
+          <div class="cover-sparkles" id="coverSparkles" aria-hidden="true"></div>
+          <div class="cover-clean-border" id="coverCleanBorder"></div>
+          <div class="cover-floral-img-wrap" id="coverFloralWrap"><img id="coverFloralImg" alt="Cover Frame"></div>
+          <div class="cover-stage-content" id="coverStageContent"></div>
+        </article>
+      </div>
+    </div>
+
+    <div class="stage" id="screen-year">
+      <div class="unified-book-shell is-inner">
+        <main class="folio-book">
+          <div class="folio-inner">
+            <div class="wallpaper-pattern-layer"></div>
+            <div class="paper-wear-layer"></div>
+            <div class="paper-scuff-vignette"></div>
+            <svg class="folio-corner fc-tl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <svg class="folio-corner fc-tr" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <svg class="folio-corner fc-bl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <svg class="folio-corner fc-br" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <div class="folio-content">
+              <nav class="book-running-head">
+                <div class="main-menu-row">
+                  <span class="menu-link active" data-screen-jump="year">MY YEAR</span>
+                  <span class="menu-link" data-screen-jump="path">MY PATH</span>
+                  <span class="menu-link" data-screen-jump="book">MY BOOK</span>
+                </div>
+                <span class="page-folio-num">一年の全体像</span>
+              </nav>
+              <div class="sub-chapter-row">
+                <div>
+                  <button class="sub-chap-btn active" data-year-sub="deck">01. THE DECK</button> &nbsp;
+                  <button class="sub-chap-btn" data-year-sub="becoming">02. BECOMING</button> &nbsp;
+                  <button class="sub-chap-btn" data-year-sub="living">03. LIVING</button>
+                </div>
+              </div>
+              <div class="sub-panel active" id="year-deck"></div>
+              <div class="sub-panel" id="year-becoming"></div>
+              <div class="sub-panel" id="year-living"></div>
+            </div>
+            <footer class="folio-footer">
+              <button class="folio-btn" data-screen-jump="cover">← COVER</button>
+              <span class="footer-year-label">2027年 マスタープラン</span>
+              <button class="folio-btn" data-screen-jump="path">MY PATH →</button>
+            </footer>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="stage" id="screen-path">
+      <div class="unified-book-shell is-inner">
+        <main class="folio-book">
+          <div class="folio-inner">
+            <div class="wallpaper-pattern-layer"></div>
+            <div class="paper-wear-layer"></div>
+            <div class="paper-scuff-vignette"></div>
+            <svg class="folio-corner fc-tl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <svg class="folio-corner fc-tr" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <svg class="folio-corner fc-bl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <svg class="folio-corner fc-br" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <div class="folio-content">
+              <nav class="book-running-head">
+                <div class="main-menu-row">
+                  <span class="menu-link" data-screen-jump="year">MY YEAR</span>
+                  <span class="menu-link active" data-screen-jump="path">MY PATH</span>
+                  <span class="menu-link" data-screen-jump="book">MY BOOK</span>
+                </div>
+                <span class="page-folio-num">今取り組んでいること</span>
+              </nav>
+              <div id="pathDynamicRoot" class="sticker-page-host"></div>
+            </div>
+            <footer class="folio-footer">
+              <button class="folio-btn" data-screen-jump="year">← MY YEAR</button>
+              <span id="pathFooterLabel">2027年 1月</span>
+              <button class="folio-btn" data-screen-jump="book">MY BOOK →</button>
+            </footer>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="stage" id="screen-book">
+      <div class="unified-book-shell is-inner">
+        <main class="folio-book">
+          <div class="folio-inner">
+            <div class="wallpaper-pattern-layer"></div>
+            <div class="paper-wear-layer"></div>
+            <div class="paper-scuff-vignette"></div>
+            <svg class="folio-corner fc-tl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <svg class="folio-corner fc-tr" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <svg class="folio-corner fc-bl" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <svg class="folio-corner fc-br" viewBox="0 0 42 42"><use href="#folio-corner-art"/></svg>
+            <div class="folio-content">
+              <nav class="book-running-head">
+                <div class="main-menu-row">
+                  <span class="menu-link" data-screen-jump="year">MY YEAR</span>
+                  <span class="menu-link" data-screen-jump="path">MY PATH</span>
+                  <span class="menu-link active" data-screen-jump="book">MY BOOK</span>
+                </div>
+                <span class="page-folio-num">記録と振り返り</span>
+              </nav>
+              <div class="sub-chapter-row">
+                <div>
+                  <button class="sub-chap-btn active" data-book-sub="epilogue">05. EPILOGUE — 総まとめ</button> &nbsp;
+                  <button class="sub-chap-btn" data-book-sub="archive">06. THE ARCHIVE — 思い出と達成</button>
+                </div>
+                <button class="tool-btn" id="replayCurtainBtn" style="display:none;">幕をもう一度開く</button>
+              </div>
+              <div class="sub-panel active" id="book-epilogue"></div>
+              <div class="sub-panel" id="book-archive">
+                <div class="archive-stage-box" id="archiveStageBox">
+                  <div class="theater-valance" id="theaterValance" aria-hidden="true">
+                    <svg viewBox="0 0 600 54" preserveAspectRatio="none">
+                      <path d="M0,0 L600,0 L600,24 Q550,52 500,24 Q450,52 400,24 Q350,52 300,24 Q250,52 200,24 Q150,52 100,24 Q50,52 0,24 Z" fill="url(#velvetValanceGrad)"/>
+                      <path d="M0,24 Q50,52 100,24 Q150,52 200,24 Q250,52 300,24 Q350,52 400,24 Q450,52 500,24 Q550,52 600,24" fill="none" stroke="var(--curtain-gold)" stroke-width="2.2"/>
+                    </svg>
+                  </div>
+                  <div class="curtain-tieback-edge is-left" aria-hidden="true"></div>
+                  <div class="curtain-tieback-edge is-right" aria-hidden="true"></div>
+                  <div class="curtain-panel curtain-left" id="curtainLeft">
+                    <svg viewBox="0 0 300 620" preserveAspectRatio="none"><path d="M0,0 L300,0 L300,620 L0,620 Z" fill="url(#velvetLeftGrad)"/></svg>
+                  </div>
+                  <div class="curtain-panel curtain-right" id="curtainRight">
+                    <svg viewBox="0 0 300 620" preserveAspectRatio="none"><g transform="translate(300,0) scale(-1,1)"><path d="M0,0 L300,0 L300,620 L0,620 Z" fill="url(#velvetLeftGrad)"/></g></svg>
+                  </div>
+                  <div id="archiveDynamicRoot" class="sticker-page-host"></div>
+                </div>
+              </div>
+            </div>
+            <footer class="folio-footer">
+              <button class="folio-btn" data-screen-jump="path">← MY PATH</button>
+              <span class="footer-year-label">2027年 マスタープラン</span>
+              <button class="folio-btn" data-screen-jump="back">BACK COVER →</button>
+            </footer>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="stage" id="screen-back">
+      <div class="unified-book-shell">
+        <article class="floral-cover">
+          <div class="cover-center-glow"></div>
+          <div class="paper-wear-layer"></div>
+          <div class="back-scuff-vignette"></div>
+          <div class="cover-clean-border" id="backCleanBorder"></div>
+          <div class="cover-floral-img-wrap" id="backFloralWrap"><img id="backFloralImg" alt="Back Cover Frame"></div>
+          <div class="back-stage-content" id="backStageContent"></div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKER DRAWER -->
+  <div class="sticker-drawer" id="stickerDrawer">
+    <div class="sticker-drawer-head">
+      <span><strong>✦ シール帳</strong> — 押すと今のページに貼れます（<strong>右下の角</strong>をドラッグで拡大縮小・<strong>上</strong>で回転）</span>
+      <button class="tool-btn" id="closeStickerDrawerBtn">閉じる</button>
+    </div>
+    <div class="sticker-drawer-grid" id="stickerDrawerGrid"></div>
+  </div>
+
+  <!-- GUIDE MODAL -->
+  <div class="guide-backdrop" id="guideModal">
+    <div class="guide-sheet">
+      <div class="guide-head">
+        <div class="guide-step-dots" id="guideStepDots"></div>
+        <button class="folio-btn" id="closeGuideBtn">閉じる</button>
+      </div>
+      <div class="guide-body" id="guideBody"></div>
+      <div class="guide-foot">
+        <button class="folio-btn" id="guidePrevBtn">← 前へ</button>
+        <span style="font-size:0.72rem; color:var(--ink-soft);" id="guideStepHint">書くと自動で保存されます</span>
+        <button class="folio-btn" id="guideNextBtn">次へ →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div class="guide-backdrop" id="authModal">
+    <div class="guide-sheet is-narrow">
+      <div class="guide-head">
+        <span style="font-family:'Metamorphous',serif; font-size:0.86rem; color:var(--foil);">MY NOTEBOOK</span>
+        <button class="folio-btn" id="closeAuthBtn">閉じる</button>
+      </div>
+      <div class="guide-body">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="authTabLogin">ログイン</button>
+          <button type="button" class="auth-tab" id="authTabSignup">新規登録（無料）</button>
+        </div>
+        <p class="guide-desc" style="margin-bottom:14px;">
+          登録すると、書いた内容・写真・貼ったシールがクラウドに自動保存され、スマホやPCからいつでも開けます。
+        </p>
+        <form id="authForm">
+          <div class="guide-field">
+            <label class="guide-label" for="authEmail">メールアドレス</label>
+            <input class="book-input" type="email" id="authEmail" required autocomplete="email" placeholder="example@mail.com">
+          </div>
+          <div class="guide-field">
+            <label class="guide-label" for="authPassword">パスワード（6文字以上）</label>
+            <input class="book-input" type="password" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="••••••">
+          </div>
+          <p class="auth-msg" id="authMessage"></p>
+          <button type="submit" class="auth-submit-btn" id="authSubmitBtn">ログイン</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="lambFileInput" accept="image/*" style="display:none;">
+  <input type="file" id="floralFileInput" accept="image/*" style="display:none;">
+  <input type="file" id="curtainFileInput" accept="image/*" style="display:none;">
+  <input type="file" id="customStickerInput" accept="image/*" style="display:none;">
+  <input type="file" id="wallpaperFileInput" accept="image/*" style="display:none;">
+  <input type="file" id="photoUploadInput" accept="image/*" style="display:none;">
+  <input type="file" id="jsonImportInput" accept="application/json,.json" style="display:none;">
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
