@@ -322,6 +322,7 @@ const WALLPAPER_KEY = 'design_study_wallpaper_v13';
 const SCREEN_ORDER = ['cover', 'index', 'year', 'path', 'book', 'back'];
 
 let isOwnerMode = new URLSearchParams(window.location.search).get('owner') === '1';
+let ownerPreviewTheme = null;
 let currentUser = null, lastLoadedUserId = null, authMode = 'login';
 let userPlan = createBlankPlan(), samplePlan = createSamplePlan();
 let isSampleMode = false, isEditMode = false;
@@ -445,7 +446,7 @@ function renderAuthBar() {
     slot.innerHTML = `<span class="auth-email-badge">${escapeHtml(currentUser.email || '')}</span><button class="tool-btn" id="logoutBtn">ログアウト</button>`;
     document.getElementById('logoutBtn').addEventListener('click', async () => { await supabase.auth.signOut(); });
   } else {
-    slot.innerHTML = '<button class="mode-pill" id="openAuthBtn" style="padding:3px 10px;font-size:0.7rem;">ログイン / 新規登録</button>';
+  slot.innerHTML = '<button type="button" class="ui-btn" id="openAuthBtn">ログイン / 新規登録</button>';
     document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal('login'));
   }
 }
@@ -533,12 +534,15 @@ function showScreen(name, instant = false) {
 function updateModeUI() {
   const canEdit = isEditMode && !isSampleMode;
   document.body.classList.toggle('is-editing', canEdit);
+  document.body.classList.toggle('is-sample-viewing', isSampleMode);
   document.body.classList.toggle('is-owner', isOwnerMode);
   const eb = document.getElementById('editModeBtn');
   eb.classList.toggle('is-active', canEdit); eb.disabled = isSampleMode;
-  eb.textContent = canEdit ? '✓ 閲覧に戻る' : '✎ 編集モード';
+  const ebLbl = eb.querySelector('.ui-btn-label');
+  if (ebLbl) ebLbl.textContent = canEdit ? '閲覧に戻る' : '編集';
   const sb = document.getElementById('sampleToggleBtn');
-  sb.classList.toggle('is-sample-on', isSampleMode); sb.textContent = isSampleMode ? '自分に戻る' : '見本';
+  const sbLbl = sb.querySelector('.ui-btn-label');
+  if (sbLbl) sbLbl.textContent = isSampleMode ? '自分に戻る' : '見本を見る';
   document.getElementById('stickerToggleBtn').disabled = isSampleMode;
   renderAuthBar();
 
@@ -696,7 +700,7 @@ function syncOwnerSliders() {
 
 function renderThemeAndFooters() {
   const p = getActivePlan(), c = p.cover;
-  document.body.setAttribute('data-theme', p.theme || 'icecrimson');
+  document.body.setAttribute('data-theme', ownerPreviewTheme || p.theme || 'icecrimson');
   document.documentElement.style.setProperty('--frame-scale', (c.frameScale ?? 100) + '%');
   syncOwnerSliders();
   document.querySelectorAll('.footer-year-label').forEach(el => el.textContent = (c.year || '2027') + '年 マスタープラン');
@@ -963,11 +967,12 @@ function triggerArchiveCurtains() {
 
 const ANTIQUE_CURTAIN_RGB = {
   icecrimson: { dark: [63, 16, 34], mid: [110, 32, 62], hi: [169, 115, 135] },
-  sage:       { dark: [30, 38, 27], mid: [72, 86, 62],  hi: [138, 148, 122] }
+  sage:       { dark: [30, 38, 27], mid: [72, 86, 62],  hi: [138, 148, 122] },
+  primrose:   { dark: [34, 34, 54], mid: [76, 76, 108], hi: [176, 164, 120] }
 };
 
 function applyArchiveCurtains(dataUrl) {
-  const pal = ANTIQUE_CURTAIN_RGB[getActivePlan().theme || 'icecrimson'] || ANTIQUE_CURTAIN_RGB.icecrimson;
+  const pal = ANTIQUE_CURTAIN_RGB[ownerPreviewTheme || getActivePlan().theme || 'icecrimson'] || ANTIQUE_CURTAIN_RGB.icecrimson;
   const cLeft = document.getElementById('curtainLeft'), cRight = document.getElementById('curtainRight');
   const valance = document.getElementById('theaterValance');
   const candidates = dataUrl && dataUrl.startsWith('data:')
@@ -1012,7 +1017,7 @@ function applyArchiveCurtains(dataUrl) {
 
 function applyFloralCover(dataUrl) {
   const c = getActivePlan().cover;
-  const theme = getActivePlan().theme || 'icecrimson';
+  const theme = ownerPreviewTheme || getActivePlan().theme || 'icecrimson';
   const fw = document.getElementById('coverFloralWrap'), fi = document.getElementById('coverFloralImg'), fb = document.getElementById('coverCleanBorder');
   const bw = document.getElementById('backFloralWrap'), bi = document.getElementById('backFloralImg'), bb = document.getElementById('backCleanBorder');
 
@@ -1081,7 +1086,8 @@ function applyFloralCover(dataUrl) {
       if (c.colorizeFrame !== false) {
         const framePal = {
           icecrimson: { dark: [104, 126, 152], mid: [162, 184, 208], hi: [222, 232, 242] },
-          sage:       { dark: [118, 138, 108], mid: [172, 188, 158], hi: [232, 236, 224] }
+          sage:       { dark: [118, 138, 108], mid: [172, 188, 158], hi: [232, 236, 224] },
+          primrose:   { dark: [104, 108, 156], mid: [178, 178, 206], hi: [242, 238, 222] }
         }[theme] || { dark: [104, 126, 152], mid: [162, 184, 208], hi: [222, 232, 242] };
 
         let mnL = 255, mxL = 0;
@@ -1200,8 +1206,22 @@ document.getElementById('zoomInBtn').addEventListener('click', () => { zoomMode 
 
 document.getElementById('replayCurtainBtn').addEventListener('click', triggerArchiveCurtains);
 document.getElementById('editModeBtn').addEventListener('click', () => toggleEditMode());
-document.getElementById('sampleToggleBtn').addEventListener('click', () => toggleSampleMode());
-document.getElementById('openGuideBtn').addEventListener('click', openGuide);
+document.getElementById('sampleToggleBtn').addEventListener('click', () => { document.getElementById('helpPopover').classList.remove('open'); toggleSampleMode(); });
+document.getElementById('helpMenuBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('helpPopover').classList.toggle('open');
+});
+document.addEventListener('click', e => {
+  const pop = document.getElementById('helpPopover');
+  if (pop && !e.target.closest('.help-menu-wrap')) pop.classList.remove('open');
+});
+document.getElementById('exitSampleTopBtn').addEventListener('click', () => toggleSampleMode(false));
+document.querySelectorAll('[data-owner-theme]').forEach(btn => btn.addEventListener('click', () => {
+  ownerPreviewTheme = btn.dataset.ownerTheme;
+  document.querySelectorAll('[data-owner-theme]').forEach(b => b.classList.toggle('is-active', b === btn));
+  renderThemeAndFooters();
+}));
+document.getElementById('openGuideBtn').addEventListener('click', () => { document.getElementById('helpPopover').classList.remove('open'); openGuide(); });
 document.getElementById('closeGuideBtn').addEventListener('click', closeGuide);
 document.getElementById('guideModal').addEventListener('click', e => { if (e.target.id === 'guideModal') closeGuide(); });
 document.getElementById('guidePrevBtn').addEventListener('click', () => { if (guideStep > 1) { guideStep--; renderGuide(); } });

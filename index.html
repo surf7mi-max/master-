@@ -46,6 +46,16 @@
       --star-color: #7c6d42; --star-glow: rgba(246, 232, 182, 0.9);
       --page-edge-1: #f0e8e9; --page-edge-2: #dfd3d4;
     }
+    body[data-theme="primrose"] {
+      --desk-bg: #e6e1cc; --cover-bg: #f8f2d6; --cover-glow: #f1e379;
+      --outer-line: #36396b; --cover-ink: #2b2d57; --lamb-hex: #26284a;
+      --curtain-main: #3e438a; --curtain-dark: #1f224b; --curtain-hi: #dfd277; --curtain-gold: #e4c96d;
+      --book-mat: #ede4b4; --paper: #fcf8e8; --paper-edge: #f0e7c2; --inner-border: #5054a8;
+      --tint-box: rgba(241, 227, 121, 0.32); --ink: #292b4d; --ink-soft: #646685;
+      --foil: #5054a8; --rule: rgba(54, 57, 107, 0.2); --wallpaper-ink: #5054a8;
+      --star-color: #6c639e; --star-glow: rgba(255, 248, 196, 0.95);
+      --page-edge-1: #f3edd6; --page-edge-2: #dfd7b6;
+    }
 
     * { box-sizing: border-box; border-radius: 0 !important; }
     body {
@@ -96,7 +106,9 @@
     .owner-sliders label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
     .owner-sliders input[type="range"] { width: 46px; accent-color: var(--outer-line); cursor: pointer; }
     .owner-sliders input[type="checkbox"] { accent-color: var(--outer-line); cursor: pointer; margin: 0; }
-
+.owner-theme-row { display: inline-flex; align-items: center; gap: 4px; padding-left: 6px; border-left: 1px solid var(--rule); }
+    .owner-theme-btn { background: rgba(255,255,255,0.75); border: 1px solid var(--rule); color: var(--ink); font-family: 'Shippori Mincho',serif; font-size: 0.66rem; padding: 2px 7px; cursor: pointer; }
+    .owner-theme-btn.is-active { background: var(--foil); color: var(--paper); border-color: var(--foil); }
     .paper-wear-layer {
       position: absolute; inset: 0; pointer-events: none; z-index: 6; mix-blend-mode: multiply; opacity: 0.12;
       background-image:
@@ -122,73 +134,56 @@
       -webkit-mask-position: center top; mask-position: center top;
     }
 
-    /* ========= TOP NAVIGATION (CENTERED, SIMPLE & STYLISH) ========= */
-    .study-bar-wrap {
-      max-width: 760px; margin: 0 auto 14px; padding: 8px 16px 10px;
-      background: rgba(250, 245, 247, 0.90);
-      backdrop-filter: blur(6px);
-      border: 1px solid var(--rule);
-      position: relative; z-index: 20;
+   /* ========= TOP NAVIGATION: BORDERLESS MINIMAL + PRESSABLE ========= */
+    .study-bar-wrap { max-width: 760px; margin: 0 auto 10px; padding: 2px 4px; background: transparent; border: none; position: relative; z-index: 25; }
+    .header-tools-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px 2px 8px; }
+    .header-tools-left, .header-tools-right { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .ui-btn {
+      border: none; background: rgba(255, 255, 255, 0.44); color: var(--ink);
+      font-family: 'Shippori Mincho', serif; font-size: 0.74rem; letter-spacing: 0.04em;
+      padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 1px 3px rgba(63,16,34,0.07), inset 0 -1px 0 rgba(110,32,62,0.14);
+      transition: background-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease, color 0.18s ease; white-space: nowrap;
     }
-    .top-row {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      padding: 2px 0 8px; border-bottom: 1px solid var(--rule);
-    }
-    .top-row-left, .top-row-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .top-row-actions {
-      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px;
-      padding: 8px 0; border-bottom: 1px solid var(--rule);
-    }
-    .top-row-tabs {
-      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 14px;
-      padding: 8px 0 2px;
-    }
+    .ui-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .ui-btn:hover:not(:disabled) { background: rgba(255,255,255,0.86); transform: translateY(-1px); box-shadow: 0 3px 8px rgba(63,16,34,0.11), inset 0 -1.5px 0 var(--foil); }
+    .ui-btn:active:not(:disabled) { transform: translateY(0); }
+    .ui-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .ui-btn.is-active { background: var(--foil); color: var(--paper); box-shadow: 0 2px 6px rgba(63,16,34,0.22); }
+    .ui-btn.is-ghost { background: transparent; box-shadow: none; padding: 5px 8px; color: var(--ink-soft); }
+    .ui-btn.is-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.56); color: var(--ink); box-shadow: 0 1px 4px rgba(63,16,34,0.08); }
+    .edit-only-tools { display: none; align-items: center; gap: 6px; }
+    body.is-editing .edit-only-tools { display: inline-flex; animation: settleIn 0.22s ease; }
+    .sample-exit-btn { display: none; }
+    body.is-sample-viewing .sample-exit-btn { display: inline-flex; }
+    .zoom-pill-group { display: inline-flex; align-items: center; background: rgba(255,255,255,0.44); box-shadow: 0 1px 3px rgba(63,16,34,0.07), inset 0 -1px 0 rgba(110,32,62,0.14); padding: 2px; }
+    .zoom-icon-wrap { display: inline-flex; align-items: center; padding: 0 4px 0 7px; color: var(--ink-soft); }
+    .zoom-icon-wrap svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+    .zoom-btn { background: transparent; border: none; color: var(--ink); font-family: 'Shippori Mincho',serif; font-size: 0.7rem; padding: 4px 7px; cursor: pointer; transition: background 0.18s; }
+    .zoom-btn:hover { background: rgba(255,255,255,0.72); }
+    .zoom-btn.is-active { background: var(--foil); color: var(--paper); }
+    .zoom-label { font-size: 0.68rem; color: var(--ink-soft); padding: 0 4px; min-width: 36px; text-align: center; }
+    .help-menu-wrap { position: relative; display: inline-flex; }
+    .help-icon-btn { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50% !important; }
+    .help-popover { position: absolute; top: calc(100% + 6px); right: 0; min-width: 186px; background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 12px 28px rgba(63,16,34,0.18); padding: 6px; display: none; flex-direction: column; gap: 2px; z-index: 60; }
+    .help-popover.open { display: flex; animation: settleIn 0.18s ease; }
+    .help-pop-item { border: none; background: transparent; color: var(--ink); font-family: 'Shippori Mincho',serif; font-size: 0.75rem; padding: 8px 10px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; }
+    .help-pop-item svg { width: 14px; height: 14px; stroke: var(--foil); fill: none; stroke-width: 1.5; flex-shrink: 0; }
+    .help-pop-item:hover { background: var(--tint-box); }
+    .help-pop-sep { height: 1px; background: var(--rule); margin: 3px 4px; }
+    .top-row-tabs { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 18px; padding: 8px 0 4px; border-top: 0.75px solid var(--rule); }
     .study-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .study-tab {
-      background: transparent; border: none; border-bottom: 1.5px solid transparent;
-      color: var(--ink-soft); font-family: 'Metamorphous','Cormorant Garamond',serif;
-      font-size: 0.78rem; letter-spacing: 0.1em; padding: 4px 6px 5px; cursor: pointer;
-      transition: color 0.2s, border-color 0.2s; white-space: nowrap;
-    }
+    .study-tab { background: transparent; border: none; border-bottom: 1.5px solid transparent; color: var(--ink-soft); font-family: 'Metamorphous','Cormorant Garamond',serif; font-size: 0.78rem; letter-spacing: 0.1em; padding: 4px 4px 5px; cursor: pointer; transition: color 0.2s, border-color 0.2s; white-space: nowrap; }
     .study-tab:hover { color: var(--ink); }
     .study-tab.active { color: var(--ink); border-bottom-color: var(--foil); font-weight: 600; }
-
-    .mode-pill {
-      background: rgba(255,255,255,0.78); border: 1px solid var(--rule); color: var(--ink);
-      font-family: 'Shippori Mincho',serif; font-size: 0.72rem; padding: 4px 11px;
-      cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 4px;
-      white-space: nowrap;
-    }
-    .mode-pill:hover { border-color: var(--ink); background: #fff; }
-    .mode-pill.is-active { background: var(--foil); color: var(--paper); border-color: var(--foil); }
-    .mode-pill.is-sample-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .mode-pill:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .zoom-pill-group {
-      display: inline-flex; align-items: center; border: 1px solid var(--rule);
-      background: rgba(255,255,255,0.78); margin-left: 4px;
-    }
-    .zoom-btn {
-      background: transparent; border: none; color: var(--ink); font-family: 'Shippori Mincho',serif;
-      font-size: 0.7rem; padding: 4px 8px; cursor: pointer; transition: background 0.18s;
-    }
-    .zoom-btn:hover { background: var(--tint-box); }
-    .zoom-btn.is-active { background: var(--foil); color: var(--paper); }
-    .zoom-label { font-size: 0.68rem; color: var(--ink-soft); padding: 0 6px; min-width: 40px; text-align: center; }
-
-    .auth-email-badge { font-size: 0.68rem; color: var(--ink-soft); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tool-btn { background: transparent; border: 1px dashed var(--rule); padding: 3px 8px; font-family: 'Shippori Mincho',serif; font-size: 0.68rem; color: var(--ink-soft); cursor: pointer; }
-    .tool-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .auth-email-badge { font-size: 0.68rem; color: var(--ink-soft); max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tool-btn { background: transparent; border: none; padding: 4px 8px; font-family: 'Shippori Mincho',serif; font-size: 0.68rem; color: var(--ink-soft); cursor: pointer; }
+    .tool-btn:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
     .save-status { font-size: 0.68rem; color: var(--ink-soft); letter-spacing: 0.05em; }
-
-    .context-ribbon {
-      max-width: 760px; margin: 0 auto 14px; padding: 9px 14px; border: 1px solid var(--inner-border);
-      background: var(--paper); display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; font-size: 0.76rem; color: var(--ink); position: relative; z-index: 20;
-    }
+    .context-ribbon { max-width: 760px; margin: 0 auto 12px; padding: 6px 12px; border: none; border-bottom: 0.75px solid var(--rule); background: rgba(255,255,255,0.42); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.74rem; color: var(--ink); position: relative; z-index: 20; }
     .context-ribbon-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .ribbon-btn { background: transparent; border: 1px solid var(--inner-border); color: var(--ink); font-family: 'Shippori Mincho',serif; font-size: 0.7rem; padding: 3px 9px; cursor: pointer; }
-    .ribbon-btn.primary { background: var(--foil); color: var(--paper); border-color: var(--foil); }
+    .ribbon-btn { background: rgba(255,255,255,0.75); border: none; box-shadow: 0 1px 3px rgba(63,16,34,0.08); color: var(--ink); font-family: 'Shippori Mincho',serif; font-size: 0.7rem; padding: 4px 10px; cursor: pointer; }
+    .ribbon-btn.primary { background: var(--foil); color: var(--paper); }
 
     /* ========= BOOK ZOOM WRAPPER ========= */
     .book-zoom-outer {
@@ -660,6 +655,11 @@
       <label><input type="checkbox" id="colorizeFrameCheck" checked> テーマ色</label>
       <label><input type="checkbox" id="mirrorFrameCheck"> 左右対称</label>
     </div>
+    <div class="owner-theme-row">
+      <button type="button" class="owner-theme-btn is-active" data-owner-theme="icecrimson">水色×赤紫</button>
+      <button type="button" class="owner-theme-btn" data-owner-theme="sage">Sage</button>
+      <button type="button" class="owner-theme-btn" data-owner-theme="primrose">Primrose</button>
+    </div>
     <div class="study-group">
       <button class="tool-btn" id="floralUploadBtn">枠画像</button>
       <button class="tool-btn" id="curtainUploadBtn">幕画像</button>
@@ -685,28 +685,56 @@
     </div>
   </div>
 
-  <!-- TOP NAVIGATION -->
+<!-- TOP NAVIGATION -->
   <div class="study-bar-wrap">
-    <div class="top-row">
-      <div class="top-row-left">
+    <div class="header-tools-row">
+      <div class="header-tools-left">
+        <button type="button" class="ui-btn" id="editModeBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span class="ui-btn-label">編集</span>
+        </button>
+        <div class="edit-only-tools">
+          <button type="button" class="ui-btn" id="stickerToggleBtn">
+            <svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2Z"/></svg>
+            <span>シール</span>
+          </button>
+          <button type="button" class="ui-btn is-ghost" id="exportJsonBtn" title="データ保存">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>保存</span>
+          </button>
+          <button type="button" class="ui-btn is-ghost" id="importJsonBtn" title="データ読込">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>読込</span>
+          </button>
+        </div>
+        <button type="button" class="ui-btn is-active sample-exit-btn" id="exitSampleTopBtn">見本を閉じる</button>
         <span class="save-status" id="saveStatus"></span>
       </div>
-      <div class="top-row-right">
-        <button class="tool-btn" id="exportJsonBtn">保存</button>
-        <button class="tool-btn" id="importJsonBtn">読込</button>
+      <div class="header-tools-right">
+        <div class="zoom-pill-group" id="zoomControls" title="画面の表示サイズを調整">
+          <span class="zoom-icon-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <button type="button" class="zoom-btn is-active" id="zoomFitBtn">全体</button>
+          <button type="button" class="zoom-btn" id="zoomOutBtn">−</button>
+          <span class="zoom-label" id="zoomLabel">自動</span>
+          <button type="button" class="zoom-btn" id="zoomInBtn">＋</button>
+        </div>
         <span id="authBarSlot" class="study-group"></span>
-      </div>
-    </div>
-    <div class="top-row-actions">
-      <button class="mode-pill" id="editModeBtn">✎ 編集モード</button>
-      <button class="mode-pill" id="stickerToggleBtn">✦ シール</button>
-      <button class="mode-pill" id="openGuideBtn">ガイド</button>
-      <button class="mode-pill" id="sampleToggleBtn">見本</button>
-      <div class="zoom-pill-group" id="zoomControls" title="画面の表示サイズを調整">
-        <button type="button" class="zoom-btn is-active" id="zoomFitBtn">全体</button>
-        <button type="button" class="zoom-btn" id="zoomOutBtn">−</button>
-        <span class="zoom-label" id="zoomLabel">自動</span>
-        <button type="button" class="zoom-btn" id="zoomInBtn">＋</button>
+        <div class="help-menu-wrap">
+          <button type="button" class="ui-btn help-icon-btn" id="helpMenuBtn" title="ガイド・見本" aria-label="ヘルプ">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 1c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17.5" r=".6" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <div class="help-popover" id="helpPopover">
+            <button type="button" class="help-pop-item" id="openGuideBtn">
+              <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>使い方ガイド</span>
+            </button>
+            <div class="help-pop-sep"></div>
+            <button type="button" class="help-pop-item" id="sampleToggleBtn">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span class="ui-btn-label">見本を見る</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="top-row-tabs">
