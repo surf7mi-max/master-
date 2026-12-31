@@ -287,18 +287,36 @@
     @keyframes settleIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 
     /* Left & Right quick page-turn arrows beside the book */
+    /* Left & Right clickable page-edge zones attached to the book itself */
     .page-turn-edge {
-      position: absolute; top: 50%; transform: translateY(-50%); z-index: 30;
-      width: 40px; height: 96px; border: none; background: transparent;
-      color: var(--ink-soft); cursor: pointer; display: flex; align-items: center; justify-content: center;
-      opacity: 0.45; transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+      position: absolute; top: 8%; bottom: 8%; z-index: 35;
+      width: 52px; border: none; background: transparent;
+      color: var(--ink-soft); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0.42; user-select: none; -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.22s ease, background 0.22s ease, color 0.22s ease;
     }
-    .page-turn-edge svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-    .page-turn-edge:hover { opacity: 1; color: var(--foil); }
-    .page-turn-edge.is-prev { left: -6px; }
-    .page-turn-edge.is-next { right: -6px; }
-    .page-turn-edge.is-prev:hover { transform: translate(-3px, -50%); }
-    .page-turn-edge.is-next:hover { transform: translate(3px, -50%); }
+    .page-turn-edge svg {
+      width: 22px; height: 22px; stroke: currentColor; fill: none;
+      stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+      transition: transform 0.2s ease;
+    }
+    .page-turn-edge.is-prev { left: 16px; justify-content: flex-start; padding-left: 8px; }
+    .page-turn-edge.is-next { right: 16px; justify-content: flex-end; padding-right: 8px; }
+    .page-turn-edge.is-prev:hover {
+      opacity: 1; color: var(--foil);
+      background: linear-gradient(90deg, rgba(110, 32, 62, 0.08) 0%, transparent 100%);
+    }
+    .page-turn-edge.is-next:hover {
+      opacity: 1; color: var(--foil);
+      background: linear-gradient(-90deg, rgba(110, 32, 62, 0.08) 0%, transparent 100%);
+    }
+    .page-turn-edge.is-prev:hover svg { transform: translateX(-3px); }
+    .page-turn-edge.is-next:hover svg { transform: translateX(3px); }
+    /* When editing, shrink edge zone to outer frame so it never blocks typing or stickers */
+    body.is-editing .page-turn-edge { width: 22px; opacity: 0.28; }
+    body.is-editing .page-turn-edge.is-prev { padding-left: 2px; }
+    body.is-editing .page-turn-edge.is-next { padding-right: 2px; }
     .page-turn-edge[hidden] { display: none; }
 
     .book-input, .book-textarea, .book-select { width: 100%; font-family: inherit; font-size: inherit; font-weight: inherit; font-style: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; background: rgba(255,255,255,0.78); border: 1px dashed var(--rule); padding: 4px 7px; outline: none; transition: border-color 0.2s, background-color 0.2s; }
@@ -655,7 +673,9 @@
       .top-row-actions { gap: 6px; padding: 7px 0; }
       .mode-pill { font-size: 0.7rem; padding: 5px 9px; }
       .zoom-pill-group { display: none; }
-      .page-turn-edge { display: none; }
+      .page-turn-edge { width: 30px; opacity: 0.35; }
+      .page-turn-edge.is-prev { left: 0; padding-left: 4px; }
+      .page-turn-edge.is-next { right: 0; padding-right: 4px; }
       .top-row-tabs { gap: 4px 10px; padding-top: 6px; }
       .study-tab { font-size: 0.7rem; letter-spacing: 0.06em; padding: 4px 4px; }
       .folio-book { padding: 8px; min-height: 680px; }
@@ -804,13 +824,13 @@
 
   <!-- BOOK VIEWPORT WITH ZOOM SUPPORT -->
   <div class="book-zoom-outer" id="bookZoomOuter">
-    <button type="button" class="page-turn-edge is-prev" id="turnPagePrev" title="前のページ" aria-label="前のページ" hidden>
-      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-    </button>
-    <button type="button" class="page-turn-edge is-next" id="turnPageNext" title="次のページ" aria-label="次のページ">
-      <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-    </button>
     <div class="book-viewport" id="bookViewport">
+      <button type="button" class="page-turn-edge is-prev" id="turnPagePrev" title="前のページ" aria-label="前のページ" hidden>
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="page-turn-edge is-next" id="turnPageNext" title="次のページ" aria-label="次のページ">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
       <div class="stage active" id="screen-cover">
         <div class="unified-book-shell">
           <article class="floral-cover">
